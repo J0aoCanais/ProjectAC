@@ -1,5 +1,9 @@
 """
-Métricas multiclasse: sensibilidade, especificidade, precisão, F1, ROC-AUC (macro/por classe), matriz de confusão; média±std e mediana/IQR.
+Métricas de desempenho.
 
-Responsável: Pessoa B
+Responsável: Carolina
+
+- Sensibilidade, especificidade, precisão, F1, ROC-AUC (por classe e macro).
+- Matriz de confusão.
+- Agregar as repetições: média ± std, mediana e IQR.
 """

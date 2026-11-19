@@ -1,5 +1,9 @@
 """
-Classificadores estatísticos: Distância Mínima (Euclidiana/Mahalanobis), Fisher LDA, Bayes (gaussiano, covariância completa).
+Classificadores estatísticos.
 
-Responsável: Pessoa A
+Responsável: João
+
+- Distância Mínima (Euclidiana e Mahalanobis).
+- Fisher LDA.
+- Bayes com gaussianas de covariância completa (QDA), não Naive.
 """

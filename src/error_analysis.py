@@ -1,5 +1,9 @@
 """
-Análise de erros: exemplos mal classificados, confusões entre classes, perfil dos casos difíceis.
+Análise de erros.
 
-Responsável: Ambos
+Responsáveis: João e Carolina
+
+- Ver que classes se confundem e o perfil dos exemplos mal classificados.
+- Ver os exemplos que todos os modelos falham.
+- Propor melhorias e registar a evolução do desempenho.
 """

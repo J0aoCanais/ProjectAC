@@ -1,5 +1,8 @@
 """
-Escolha de hiperparâmetros usando o conjunto de validação (grid search).
+Escolha de hiperparâmetros.
 
-Responsável: Pessoa B
+Responsável: Carolina
+
+- Grid search: treinar no treino, avaliar na validação (F1 macro).
+- Guardar todos os resultados para as curvas de validação.
 """

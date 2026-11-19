@@ -1,5 +1,10 @@
 """
-Funções de gráficos partilhadas (distribuições, correlação, boxplots de métricas, evolução).
+Funções de gráficos partilhadas.
 
-Responsável: Ambos
+Responsáveis: João e Carolina
+
+- EDA: distribuições, boxplots por classe, correlação.
+- Features: rankings, variância do PCA, projeções 2D.
+- Resultados: boxplots das métricas, matrizes de confusão, curvas de validação.
+- Guardar em results/figures/.
 """

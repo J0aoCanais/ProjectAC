@@ -1,5 +1,9 @@
 """
-Classificadores: kNN, SVM linear, SVM não-linear (RBF), Decision Tree, Random Forest, AdaBoost.
+Classificadores não paramétricos e ensembles.
 
-Responsável: Pessoa B
+Responsável: Carolina
+
+- kNN, SVM linear, SVM RBF, Decision Tree, Random Forest, AdaBoost.
+- Definir a grelha de hiperparâmetros de cada um.
+- Testar class_weight="balanced" por causa do desequilíbrio.
 """
