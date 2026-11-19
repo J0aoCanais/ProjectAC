@@ -1,7 +1,7 @@
 """
 Métricas de desempenho.
 
-Responsável: Carolina
+Responsável: João
 
 - Sensibilidade, especificidade, precisão, F1, ROC-AUC (por classe e macro).
 - Matriz de confusão.

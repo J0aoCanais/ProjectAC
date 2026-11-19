@@ -1,7 +1,7 @@
 """
 Classificadores estatísticos.
 
-Responsável: João
+Responsável: Carolina
 
 - Distância Mínima (Euclidiana e Mahalanobis).
 - Fisher LDA.

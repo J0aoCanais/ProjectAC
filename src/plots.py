@@ -1,7 +1,7 @@
 """
 Funções de gráficos partilhadas.
 
-Responsáveis: João e Carolina
+Responsáveis: Carolina e João
 
 - EDA: distribuições, boxplots por classe, correlação.
 - Features: rankings, variância do PCA, projeções 2D.
