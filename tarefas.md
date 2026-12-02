@@ -5,10 +5,10 @@
 
 ## Carolina
 
-- [ ] Carregar o dataset e fazer a análise exploratória (distribuições, valores em falta, outliers, balanceamento das classes, inspeção gráfica)
-- [ ] Feature extraction (ex.: pressão de pulso = sistólica − diastólica, rácio cintura/IMC)
-- [ ] Pré-processamento (encoding de categóricas, normalização: z-score vs min-max)
-- [ ] Partição treino / validação / teste estratificada + partições repetidas (seeds)
+- [x] Carregar o dataset e fazer a análise exploratória (distribuições, valores em falta, outliers, balanceamento das classes, inspeção gráfica)
+- [x] Feature extraction (ex.: pressão de pulso = sistólica − diastólica, rácio cintura/IMC)
+- [x] Pré-processamento (encoding de categóricas, normalização: z-score vs min-max)
+- [x] Partição treino / validação / teste estratificada + partições repetidas (seeds)
 - [ ] Seleção de features: Kruskal-Wallis, ROC-AUC por feature, correlação
 - [ ] Curse of dimensionality: desempenho vs nº de features
 - [ ] Redução: PCA e LDA
