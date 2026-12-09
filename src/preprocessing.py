@@ -38,7 +38,7 @@ from src.partitioning import split_data
 
 SCALERS = {"zscore": StandardScaler, "minmax": MinMaxScaler}
 
-# Esta secção do código foi desenvolvida com recurso a Inteligência Artificial.
+# Esta secção de código foi desenvolvida com recurso a Inteligência Artificial.
 class Preprocessor:
     """Prepara os dados para os classificadores.
 

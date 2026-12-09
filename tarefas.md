@@ -9,10 +9,10 @@
 - [x] Feature extraction (ex.: pressão de pulso = sistólica − diastólica, rácio cintura/IMC)
 - [x] Pré-processamento (encoding de categóricas, normalização: z-score vs min-max)
 - [x] Partição treino / validação / teste estratificada + partições repetidas (seeds)
-- [ ] Seleção de features: Kruskal-Wallis, ROC-AUC por feature, correlação
-- [ ] Curse of dimensionality: desempenho vs nº de features
-- [ ] Redução: PCA e LDA
-- [ ] Classificadores: Distância Mínima (Euclidiana, Mahalanobis), Fisher LDA, Bayes (não Naive)
+- [x] Seleção de features: Kruskal-Wallis, ROC-AUC por feature, correlação
+- [x] Curse of dimensionality: desempenho vs nº de features
+- [x] Redução: PCA e LDA
+- [x] Classificadores: Distância Mínima (Euclidiana, Mahalanobis), Fisher LDA, Bayes (não Naive)
 
 ## João
 
