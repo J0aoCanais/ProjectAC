@@ -235,6 +235,9 @@ def threshold_sensitivity(X, y, thresholds=CORR_THRESHOLDS, n_repeats=N_REPEATS,
     return pd.concat(results, ignore_index=True)
 
 
+METRIC_LABELS = {"f1_macro": "macro F1", "roc_auc": "ROC-AUC"}
+
+
 def plot_curse(summary, metric="f1_macro", path=None):
     """Gráfico da média ± desvio padrão (nas seeds) da métrica em função de k, um traço por ranking."""
 
@@ -248,11 +251,11 @@ def plot_curse(summary, metric="f1_macro", path=None):
     # linha vertical no k com a melhor média (dos dois rankings)
     melhor = summary.loc[summary["mean"].idxmax()]
     ax.axvline(melhor["k"], color="#999999", ls="--", lw=1)
-    ax.annotate(f"melhor: k={int(melhor['k'])} ({melhor['mean']:.3f})", (melhor["k"], melhor["mean"]),
+    ax.annotate(f"best: k={int(melhor['k'])} ({melhor['mean']:.3f})", (melhor["k"], melhor["mean"]),
                 xytext=(8, 4), textcoords="offset points", fontsize=9, color="#333333")
-    ax.set_xlabel("Nº de features (top-k do ranking)")
-    ax.set_ylabel(f"{metric} na validação (média ± std)")
-    ax.set_title(f"Curse of dimensionality — kNN (k=15), {summary['n_seeds'].iloc[0]} partições")
+    ax.set_xlabel("Number of features (top-k of the ranking)")
+    ax.set_ylabel(f"Validation {METRIC_LABELS.get(metric, metric)} (mean ± std)")
+    ax.set_title(f"Curse of dimensionality — kNN (k=15), {summary['n_seeds'].iloc[0]} splits")
     ax.grid(axis="y", color="#e5e5e5")
     ax.spines[["top", "right"]].set_visible(False)
     ax.legend(frameon=False)

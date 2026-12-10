@@ -156,8 +156,8 @@ STATISTICAL_CLASSIFIERS = {
 }
 
 NOMES = {
-    "dist_min_euclidiana": "Dist. mínima (Euclidiana)",
-    "dist_min_mahalanobis": "Dist. mínima (Mahalanobis)",
+    "dist_min_euclidiana": "Min. distance (Euclidean)",
+    "dist_min_mahalanobis": "Min. distance (Mahalanobis)",
     "fisher_lda": "Fisher LDA",
     "bayes": "Bayes (QDA)",
 }
@@ -201,9 +201,9 @@ def plot_statistical_vs_k(summary, path=None):
         s = summary[summary["classifier"] == nome]
         ax.plot(s["k"], s["mean"], color=cores[nome], lw=2, marker="o", ms=3, label=NOMES[nome])
         ax.fill_between(s["k"], s["mean"] - s["std"], s["mean"] + s["std"], color=cores[nome], alpha=0.15, lw=0)
-    ax.set_xlabel("Nº de features (top-k do ranking)")
-    ax.set_ylabel("F1 macro na validação (média ± std)")
-    ax.set_title(f"Classificadores estatísticos vs nº de features — {N_REPEATS} partições")
+    ax.set_xlabel("Number of features (top-k of the ranking)")
+    ax.set_ylabel("Validation macro F1 (mean ± std)")
+    ax.set_title(f"Statistical classifiers vs number of features — {N_REPEATS} splits")
     ax.grid(axis="y", color="#e5e5e5")
     ax.spines[["top", "right"]].set_visible(False)
     ax.legend(frameon=False)

@@ -135,11 +135,11 @@ def plot_explained_variance(pca, path=None):
     for v in [0.90, 0.95, 0.99]:
         k = n_components_for(pca, v)
         ax.axhline(v, color="#999999", ls="--", lw=1)
-        ax.annotate(f"{int(v * 100)}%: {k} componentes", (n[-1], v), xytext=(0, -12),
+        ax.annotate(f"{int(v * 100)}%: {k} components", (n[-1], v), xytext=(0, -12),
                     textcoords="offset points", ha="right", fontsize=9, color="#333333")
-    ax.set_xlabel("Nº de componentes principais")
-    ax.set_ylabel("Variância explicada acumulada")
-    ax.set_title("PCA — variância explicada (treino, seed 0)")
+    ax.set_xlabel("Number of principal components")
+    ax.set_ylabel("Cumulative explained variance")
+    ax.set_title("PCA — explained variance (training set, seed 0)")
     ax.grid(axis="y", color="#e5e5e5")
     ax.spines[["top", "right"]].set_visible(False)
     fig.tight_layout()
@@ -156,7 +156,7 @@ def plot_lda(X_lda, y, path=None):
         ax.scatter(pontos["LD1"], pontos["LD2"], s=6, alpha=0.5, color=CLASS_COLORS[nome], label=nome)
     ax.set_xlabel("LD1")
     ax.set_ylabel("LD2")
-    ax.set_title("LDA — projeção do treino (seed 0)")
+    ax.set_title("LDA — training set projection (seed 0)")
     ax.spines[["top", "right"]].set_visible(False)
     ax.legend(frameon=False, markerscale=3)
     fig.tight_layout()
