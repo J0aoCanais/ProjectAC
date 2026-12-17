@@ -1,5 +1,5 @@
 """
-Clustering (extra): agrupa os pacientes sem usar a classe e compara os grupos com
+Clustering hierárquico (extra): agrupa os pacientes sem usar a classe e compara os grupos com
 Low/Moderate/High. Usa uma amostra de 3000 pacientes.
 """
 
@@ -10,10 +10,7 @@ import matplotlib.pyplot as plt
 import numpy as np
 import pandas as pd
 from scipy.cluster.hierarchy import dendrogram, fcluster, linkage
-from sklearn.cluster import DBSCAN, KMeans
 from sklearn.metrics import accuracy_score, balanced_accuracy_score
-from sklearn.mixture import GaussianMixture
-from sklearn.neighbors import NearestNeighbors
 
 # Tem de vir antes dos "from src... import ...".
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
@@ -37,23 +34,10 @@ def prepare(X):
     return Xp[NUMERIC_FEATURES + list(ORDINAL_FEATURES)].to_numpy()
 
 
-def dbscan_labels(Z):
-    """DBSCAN. min_samples = 2 x nº de features; eps = distância ao vizinho nº min_samples
-    que cobre 90% dos pacientes (os restantes 10% são candidatos a ruído)."""
-    min_samples = 2 * Z.shape[1]
-    dist, _ = NearestNeighbors(n_neighbors=min_samples).fit(Z).kneighbors(Z)
-    eps = np.percentile(dist[:, -1], 90)
-    return DBSCAN(eps=eps, min_samples=min_samples).fit_predict(Z)
-
-
 def cluster_all(Z):
-    """Corre todos os algoritmos. Devolve {nome: grupo de cada paciente} (-1 = ruído)."""
-    labels = {f"Hierarchical ({m})": fcluster(linkage(Z, method=m), N_CLUSTERS, criterion="maxclust")
-              for m in LINKAGES}
-    labels["kMeans"] = KMeans(N_CLUSTERS, n_init=10, random_state=SEED).fit_predict(Z)
-    labels["GMM"] = GaussianMixture(N_CLUSTERS, n_init=5, random_state=SEED).fit_predict(Z)
-    labels["DBSCAN"] = dbscan_labels(Z)
-    return labels
+    """Corre as quatro regras de ligação. Devolve {nome: grupo de cada paciente}."""
+    return {f"Hierarchical ({m})": fcluster(linkage(Z, method=m), N_CLUSTERS, criterion="maxclust")
+            for m in LINKAGES}
 
 
 def contingency(labels, y):
@@ -67,8 +51,7 @@ def evaluate(labels, y):
     maioria = pd.Series(y).groupby(labels).agg(lambda s: s.mode()[0])
     y_pred = pd.Series(labels).map(maioria)
     return {
-        "n_clusters": len(set(labels) - {-1}),
-        "noise_%": 100 * np.mean(labels == -1),
+        "n_clusters": len(set(labels)),
         "largest_cluster_%": 100 * pd.Series(labels).value_counts(normalize=True).iloc[0],
         "accuracy": accuracy_score(y, y_pred),
         "bacc": balanced_accuracy_score(y, y_pred),
@@ -101,7 +84,7 @@ if __name__ == "__main__":
     tabela.to_csv(TABLES_DIR / "clustering.csv", index=False)
     print(tabela.round(3).to_string(index=False))
 
-    for nome in ["Hierarchical (ward)", "kMeans", "GMM"]:
+    for nome in ["Hierarchical (complete)", "Hierarchical (ward)"]:
         print(f"\n{nome}: pacientes de cada classe por grupo")
         print(contingency(labels[nome], y))
 
