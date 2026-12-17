@@ -1,0 +1,595 @@
+variant,model,true,pred,count
+extra,AdaBoost,High,High,3192
+extra,AdaBoost,High,Low,84
+extra,AdaBoost,High,Moderate,1224
+extra,AdaBoost,Low,High,55
+extra,AdaBoost,Low,Low,16043
+extra,AdaBoost,Low,Moderate,1902
+extra,AdaBoost,Moderate,High,740
+extra,AdaBoost,Moderate,Low,2372
+extra,AdaBoost,Moderate,Moderate,4388
+extra,Bayes (QDA),High,High,2621
+extra,Bayes (QDA),High,Low,104
+extra,Bayes (QDA),High,Moderate,1775
+extra,Bayes (QDA),Low,High,202
+extra,Bayes (QDA),Low,Low,14695
+extra,Bayes (QDA),Low,Moderate,3103
+extra,Bayes (QDA),Moderate,High,668
+extra,Bayes (QDA),Moderate,Low,1937
+extra,Bayes (QDA),Moderate,Moderate,4895
+extra,Decision Tree,High,High,3024
+extra,Decision Tree,High,Low,79
+extra,Decision Tree,High,Moderate,1397
+extra,Decision Tree,Low,High,53
+extra,Decision Tree,Low,Low,15734
+extra,Decision Tree,Low,Moderate,2213
+extra,Decision Tree,Moderate,High,638
+extra,Decision Tree,Moderate,Low,2332
+extra,Decision Tree,Moderate,Moderate,4530
+extra,Fisher LDA,High,High,2921
+extra,Fisher LDA,High,Low,10
+extra,Fisher LDA,High,Moderate,1569
+extra,Fisher LDA,Low,High,38
+extra,Fisher LDA,Low,Low,13362
+extra,Fisher LDA,Low,Moderate,4600
+extra,Fisher LDA,Moderate,High,493
+extra,Fisher LDA,Moderate,Low,912
+extra,Fisher LDA,Moderate,Moderate,6095
+extra,Min. distance (Euclidean),High,High,3309
+extra,Min. distance (Euclidean),High,Low,94
+extra,Min. distance (Euclidean),High,Moderate,1097
+extra,Min. distance (Euclidean),Low,High,68
+extra,Min. distance (Euclidean),Low,Low,13075
+extra,Min. distance (Euclidean),Low,Moderate,4857
+extra,Min. distance (Euclidean),Moderate,High,914
+extra,Min. distance (Euclidean),Moderate,Low,1602
+extra,Min. distance (Euclidean),Moderate,Moderate,4984
+extra,Min. distance (Mahalanobis),High,High,2921
+extra,Min. distance (Mahalanobis),High,Low,10
+extra,Min. distance (Mahalanobis),High,Moderate,1569
+extra,Min. distance (Mahalanobis),Low,High,38
+extra,Min. distance (Mahalanobis),Low,Low,13362
+extra,Min. distance (Mahalanobis),Low,Moderate,4600
+extra,Min. distance (Mahalanobis),Moderate,High,493
+extra,Min. distance (Mahalanobis),Moderate,Low,912
+extra,Min. distance (Mahalanobis),Moderate,Moderate,6095
+extra,Random Forest,High,High,3094
+extra,Random Forest,High,Low,83
+extra,Random Forest,High,Moderate,1323
+extra,Random Forest,Low,High,43
+extra,Random Forest,Low,Low,16121
+extra,Random Forest,Low,Moderate,1836
+extra,Random Forest,Moderate,High,616
+extra,Random Forest,Moderate,Low,2442
+extra,Random Forest,Moderate,Moderate,4442
+extra,SVM RBF,High,High,3102
+extra,SVM RBF,High,Low,80
+extra,SVM RBF,High,Moderate,1318
+extra,SVM RBF,Low,High,44
+extra,SVM RBF,Low,Low,16282
+extra,SVM RBF,Low,Moderate,1674
+extra,SVM RBF,Moderate,High,588
+extra,SVM RBF,Moderate,Low,2522
+extra,SVM RBF,Moderate,Moderate,4390
+extra,SVM linear,High,High,3137
+extra,SVM linear,High,Low,85
+extra,SVM linear,High,Moderate,1278
+extra,SVM linear,Low,High,45
+extra,SVM linear,Low,Low,16247
+extra,SVM linear,Low,Moderate,1708
+extra,SVM linear,Moderate,High,620
+extra,SVM linear,Moderate,Low,2498
+extra,SVM linear,Moderate,Moderate,4382
+extra,Stacking,High,High,3214
+extra,Stacking,High,Low,64
+extra,Stacking,High,Moderate,1222
+extra,Stacking,Low,High,49
+extra,Stacking,Low,Low,16039
+extra,Stacking,Low,Moderate,1912
+extra,Stacking,Moderate,High,696
+extra,Stacking,Moderate,Low,2313
+extra,Stacking,Moderate,Moderate,4491
+extra,kNN,High,High,2613
+extra,kNN,High,Low,279
+extra,kNN,High,Moderate,1608
+extra,kNN,Low,High,25
+extra,kNN,Low,Low,16866
+extra,kNN,Low,Moderate,1109
+extra,kNN,Moderate,High,338
+extra,kNN,Moderate,Low,3589
+extra,kNN,Moderate,Moderate,3573
+extra_minmax,AdaBoost,High,High,3192
+extra_minmax,AdaBoost,High,Low,84
+extra_minmax,AdaBoost,High,Moderate,1224
+extra_minmax,AdaBoost,Low,High,55
+extra_minmax,AdaBoost,Low,Low,16043
+extra_minmax,AdaBoost,Low,Moderate,1902
+extra_minmax,AdaBoost,Moderate,High,740
+extra_minmax,AdaBoost,Moderate,Low,2372
+extra_minmax,AdaBoost,Moderate,Moderate,4388
+extra_minmax,Bayes (QDA),High,High,2618
+extra_minmax,Bayes (QDA),High,Low,225
+extra_minmax,Bayes (QDA),High,Moderate,1657
+extra_minmax,Bayes (QDA),Low,High,561
+extra_minmax,Bayes (QDA),Low,Low,14837
+extra_minmax,Bayes (QDA),Low,Moderate,2602
+extra_minmax,Bayes (QDA),Moderate,High,909
+extra_minmax,Bayes (QDA),Moderate,Low,2369
+extra_minmax,Bayes (QDA),Moderate,Moderate,4222
+extra_minmax,Decision Tree,High,High,3024
+extra_minmax,Decision Tree,High,Low,79
+extra_minmax,Decision Tree,High,Moderate,1397
+extra_minmax,Decision Tree,Low,High,54
+extra_minmax,Decision Tree,Low,Low,15735
+extra_minmax,Decision Tree,Low,Moderate,2211
+extra_minmax,Decision Tree,Moderate,High,638
+extra_minmax,Decision Tree,Moderate,Low,2332
+extra_minmax,Decision Tree,Moderate,Moderate,4530
+extra_minmax,Fisher LDA,High,High,2921
+extra_minmax,Fisher LDA,High,Low,10
+extra_minmax,Fisher LDA,High,Moderate,1569
+extra_minmax,Fisher LDA,Low,High,38
+extra_minmax,Fisher LDA,Low,Low,13362
+extra_minmax,Fisher LDA,Low,Moderate,4600
+extra_minmax,Fisher LDA,Moderate,High,493
+extra_minmax,Fisher LDA,Moderate,Low,912
+extra_minmax,Fisher LDA,Moderate,Moderate,6095
+extra_minmax,Min. distance (Euclidean),High,High,2968
+extra_minmax,Min. distance (Euclidean),High,Low,688
+extra_minmax,Min. distance (Euclidean),High,Moderate,844
+extra_minmax,Min. distance (Euclidean),Low,High,1117
+extra_minmax,Min. distance (Euclidean),Low,Low,12026
+extra_minmax,Min. distance (Euclidean),Low,Moderate,4857
+extra_minmax,Min. distance (Euclidean),Moderate,High,2219
+extra_minmax,Min. distance (Euclidean),Moderate,Low,2477
+extra_minmax,Min. distance (Euclidean),Moderate,Moderate,2804
+extra_minmax,Min. distance (Mahalanobis),High,High,2921
+extra_minmax,Min. distance (Mahalanobis),High,Low,10
+extra_minmax,Min. distance (Mahalanobis),High,Moderate,1569
+extra_minmax,Min. distance (Mahalanobis),Low,High,38
+extra_minmax,Min. distance (Mahalanobis),Low,Low,13362
+extra_minmax,Min. distance (Mahalanobis),Low,Moderate,4600
+extra_minmax,Min. distance (Mahalanobis),Moderate,High,493
+extra_minmax,Min. distance (Mahalanobis),Moderate,Low,912
+extra_minmax,Min. distance (Mahalanobis),Moderate,Moderate,6095
+extra_minmax,Random Forest,High,High,3104
+extra_minmax,Random Forest,High,Low,82
+extra_minmax,Random Forest,High,Moderate,1314
+extra_minmax,Random Forest,Low,High,41
+extra_minmax,Random Forest,Low,Low,16138
+extra_minmax,Random Forest,Low,Moderate,1821
+extra_minmax,Random Forest,Moderate,High,613
+extra_minmax,Random Forest,Moderate,Low,2442
+extra_minmax,Random Forest,Moderate,Moderate,4445
+extra_minmax,SVM RBF,High,High,2977
+extra_minmax,SVM RBF,High,Low,119
+extra_minmax,SVM RBF,High,Moderate,1404
+extra_minmax,SVM RBF,Low,High,41
+extra_minmax,SVM RBF,Low,Low,16375
+extra_minmax,SVM RBF,Low,Moderate,1584
+extra_minmax,SVM RBF,Moderate,High,515
+extra_minmax,SVM RBF,Moderate,Low,2721
+extra_minmax,SVM RBF,Moderate,Moderate,4264
+extra_minmax,SVM linear,High,High,3095
+extra_minmax,SVM linear,High,Low,83
+extra_minmax,SVM linear,High,Moderate,1322
+extra_minmax,SVM linear,Low,High,40
+extra_minmax,SVM linear,Low,Low,16270
+extra_minmax,SVM linear,Low,Moderate,1690
+extra_minmax,SVM linear,Moderate,High,602
+extra_minmax,SVM linear,Moderate,Low,2513
+extra_minmax,SVM linear,Moderate,Moderate,4385
+extra_minmax,Stacking,High,High,3246
+extra_minmax,Stacking,High,Low,62
+extra_minmax,Stacking,High,Moderate,1192
+extra_minmax,Stacking,Low,High,48
+extra_minmax,Stacking,Low,Low,15741
+extra_minmax,Stacking,Low,Moderate,2211
+extra_minmax,Stacking,Moderate,High,731
+extra_minmax,Stacking,Moderate,Low,2101
+extra_minmax,Stacking,Moderate,Moderate,4668
+extra_minmax,kNN,High,High,1483
+extra_minmax,kNN,High,Low,1447
+extra_minmax,kNN,High,Moderate,1570
+extra_minmax,kNN,Low,High,911
+extra_minmax,kNN,Low,Low,13471
+extra_minmax,kNN,Low,Moderate,3618
+extra_minmax,kNN,Moderate,High,1083
+extra_minmax,kNN,Moderate,Low,3753
+extra_minmax,kNN,Moderate,Moderate,2664
+lda,AdaBoost,High,High,3044
+lda,AdaBoost,High,Low,58
+lda,AdaBoost,High,Moderate,1398
+lda,AdaBoost,Low,High,42
+lda,AdaBoost,Low,Low,15687
+lda,AdaBoost,Low,Moderate,2271
+lda,AdaBoost,Moderate,High,552
+lda,AdaBoost,Moderate,Low,2056
+lda,AdaBoost,Moderate,Moderate,4892
+lda,Bayes (QDA),High,High,2552
+lda,Bayes (QDA),High,Low,121
+lda,Bayes (QDA),High,Moderate,1827
+lda,Bayes (QDA),Low,High,19
+lda,Bayes (QDA),Low,Low,15963
+lda,Bayes (QDA),Low,Moderate,2018
+lda,Bayes (QDA),Moderate,High,336
+lda,Bayes (QDA),Moderate,Low,2537
+lda,Bayes (QDA),Moderate,Moderate,4627
+lda,Decision Tree,High,High,3060
+lda,Decision Tree,High,Low,65
+lda,Decision Tree,High,Moderate,1375
+lda,Decision Tree,Low,High,46
+lda,Decision Tree,Low,Low,15776
+lda,Decision Tree,Low,Moderate,2178
+lda,Decision Tree,Moderate,High,570
+lda,Decision Tree,Moderate,Low,2163
+lda,Decision Tree,Moderate,Moderate,4767
+lda,Fisher LDA,High,High,2921
+lda,Fisher LDA,High,Low,10
+lda,Fisher LDA,High,Moderate,1569
+lda,Fisher LDA,Low,High,38
+lda,Fisher LDA,Low,Low,13362
+lda,Fisher LDA,Low,Moderate,4600
+lda,Fisher LDA,Moderate,High,493
+lda,Fisher LDA,Moderate,Low,912
+lda,Fisher LDA,Moderate,Moderate,6095
+lda,Min. distance (Euclidean),High,High,2921
+lda,Min. distance (Euclidean),High,Low,10
+lda,Min. distance (Euclidean),High,Moderate,1569
+lda,Min. distance (Euclidean),Low,High,38
+lda,Min. distance (Euclidean),Low,Low,13362
+lda,Min. distance (Euclidean),Low,Moderate,4600
+lda,Min. distance (Euclidean),Moderate,High,493
+lda,Min. distance (Euclidean),Moderate,Low,912
+lda,Min. distance (Euclidean),Moderate,Moderate,6095
+lda,Min. distance (Mahalanobis),High,High,2921
+lda,Min. distance (Mahalanobis),High,Low,10
+lda,Min. distance (Mahalanobis),High,Moderate,1569
+lda,Min. distance (Mahalanobis),Low,High,38
+lda,Min. distance (Mahalanobis),Low,Low,13362
+lda,Min. distance (Mahalanobis),Low,Moderate,4600
+lda,Min. distance (Mahalanobis),Moderate,High,493
+lda,Min. distance (Mahalanobis),Moderate,Low,912
+lda,Min. distance (Mahalanobis),Moderate,Moderate,6095
+lda,Random Forest,High,High,3060
+lda,Random Forest,High,Low,75
+lda,Random Forest,High,Moderate,1365
+lda,Random Forest,Low,High,48
+lda,Random Forest,Low,Low,16036
+lda,Random Forest,Low,Moderate,1916
+lda,Random Forest,Moderate,High,584
+lda,Random Forest,Moderate,Low,2358
+lda,Random Forest,Moderate,Moderate,4558
+lda,SVM RBF,High,High,3021
+lda,SVM RBF,High,Low,77
+lda,SVM RBF,High,Moderate,1402
+lda,SVM RBF,Low,High,42
+lda,SVM RBF,Low,Low,16229
+lda,SVM RBF,Low,Moderate,1729
+lda,SVM RBF,Moderate,High,546
+lda,SVM RBF,Moderate,Low,2537
+lda,SVM RBF,Moderate,Moderate,4417
+lda,SVM linear,High,High,3080
+lda,SVM linear,High,Low,77
+lda,SVM linear,High,Moderate,1343
+lda,SVM linear,Low,High,45
+lda,SVM linear,Low,Low,16204
+lda,SVM linear,Low,Moderate,1751
+lda,SVM linear,Moderate,High,593
+lda,SVM linear,Moderate,Low,2491
+lda,SVM linear,Moderate,Moderate,4416
+lda,Stacking,High,High,3155
+lda,Stacking,High,Low,64
+lda,Stacking,High,Moderate,1281
+lda,Stacking,Low,High,56
+lda,Stacking,Low,Low,15969
+lda,Stacking,Low,Moderate,1975
+lda,Stacking,Moderate,High,674
+lda,Stacking,Moderate,Low,2332
+lda,Stacking,Moderate,Moderate,4494
+lda,kNN,High,High,3094
+lda,kNN,High,Low,73
+lda,kNN,High,Moderate,1333
+lda,kNN,Low,High,48
+lda,kNN,Low,Low,16033
+lda,kNN,Low,Moderate,1919
+lda,kNN,Moderate,High,601
+lda,kNN,Moderate,Low,2395
+lda,kNN,Moderate,Moderate,4504
+original,AdaBoost,High,High,3208
+original,AdaBoost,High,Low,72
+original,AdaBoost,High,Moderate,1220
+original,AdaBoost,Low,High,51
+original,AdaBoost,Low,Low,16012
+original,AdaBoost,Low,Moderate,1937
+original,AdaBoost,Moderate,High,708
+original,AdaBoost,Moderate,Low,2355
+original,AdaBoost,Moderate,Moderate,4437
+original,Bayes (QDA),High,High,2761
+original,Bayes (QDA),High,Low,219
+original,Bayes (QDA),High,Moderate,1520
+original,Bayes (QDA),Low,High,636
+original,Bayes (QDA),Low,Low,14709
+original,Bayes (QDA),Low,Moderate,2655
+original,Bayes (QDA),Moderate,High,991
+original,Bayes (QDA),Moderate,Low,2252
+original,Bayes (QDA),Moderate,Moderate,4257
+original,Decision Tree,High,High,3042
+original,Decision Tree,High,Low,120
+original,Decision Tree,High,Moderate,1338
+original,Decision Tree,Low,High,71
+original,Decision Tree,Low,Low,15737
+original,Decision Tree,Low,Moderate,2192
+original,Decision Tree,Moderate,High,685
+original,Decision Tree,Moderate,Low,2475
+original,Decision Tree,Moderate,Moderate,4340
+original,Fisher LDA,High,High,3205
+original,Fisher LDA,High,Low,12
+original,Fisher LDA,High,Moderate,1283
+original,Fisher LDA,Low,High,85
+original,Fisher LDA,Low,Low,13710
+original,Fisher LDA,Low,Moderate,4205
+original,Fisher LDA,Moderate,High,897
+original,Fisher LDA,Moderate,Low,982
+original,Fisher LDA,Moderate,Moderate,5621
+original,Min. distance (Euclidean),High,High,3335
+original,Min. distance (Euclidean),High,Low,100
+original,Min. distance (Euclidean),High,Moderate,1065
+original,Min. distance (Euclidean),Low,High,99
+original,Min. distance (Euclidean),Low,Low,12958
+original,Min. distance (Euclidean),Low,Moderate,4943
+original,Min. distance (Euclidean),Moderate,High,1046
+original,Min. distance (Euclidean),Moderate,Low,1517
+original,Min. distance (Euclidean),Moderate,Moderate,4937
+original,Min. distance (Mahalanobis),High,High,3205
+original,Min. distance (Mahalanobis),High,Low,12
+original,Min. distance (Mahalanobis),High,Moderate,1283
+original,Min. distance (Mahalanobis),Low,High,85
+original,Min. distance (Mahalanobis),Low,Low,13710
+original,Min. distance (Mahalanobis),Low,Moderate,4205
+original,Min. distance (Mahalanobis),Moderate,High,897
+original,Min. distance (Mahalanobis),Moderate,Low,982
+original,Min. distance (Mahalanobis),Moderate,Moderate,5621
+original,Random Forest,High,High,3100
+original,Random Forest,High,Low,88
+original,Random Forest,High,Moderate,1312
+original,Random Forest,Low,High,51
+original,Random Forest,Low,Low,16198
+original,Random Forest,Low,Moderate,1751
+original,Random Forest,Moderate,High,641
+original,Random Forest,Moderate,Low,2545
+original,Random Forest,Moderate,Moderate,4314
+original,SVM RBF,High,High,3116
+original,SVM RBF,High,Low,76
+original,SVM RBF,High,Moderate,1308
+original,SVM RBF,Low,High,44
+original,SVM RBF,Low,Low,16275
+original,SVM RBF,Low,Moderate,1681
+original,SVM RBF,Moderate,High,587
+original,SVM RBF,Moderate,Low,2500
+original,SVM RBF,Moderate,Moderate,4413
+original,SVM linear,High,High,3128
+original,SVM linear,High,Low,76
+original,SVM linear,High,Moderate,1296
+original,SVM linear,Low,High,48
+original,SVM linear,Low,Low,16252
+original,SVM linear,Low,Moderate,1700
+original,SVM linear,Moderate,High,619
+original,SVM linear,Moderate,Low,2488
+original,SVM linear,Moderate,Moderate,4393
+original,Stacking,High,High,3236
+original,Stacking,High,Low,62
+original,Stacking,High,Moderate,1202
+original,Stacking,Low,High,56
+original,Stacking,Low,Low,16097
+original,Stacking,Low,Moderate,1847
+original,Stacking,Moderate,High,750
+original,Stacking,Moderate,Low,2372
+original,Stacking,Moderate,Moderate,4378
+original,kNN,High,High,2409
+original,kNN,High,Low,393
+original,kNN,High,Moderate,1698
+original,kNN,Low,High,31
+original,kNN,Low,Low,16993
+original,kNN,Low,Moderate,976
+original,kNN,Moderate,High,303
+original,kNN,Moderate,Low,3977
+original,kNN,Moderate,Moderate,3220
+pca,AdaBoost,High,High,3053
+pca,AdaBoost,High,Low,116
+pca,AdaBoost,High,Moderate,1331
+pca,AdaBoost,Low,High,44
+pca,AdaBoost,Low,Low,16035
+pca,AdaBoost,Low,Moderate,1921
+pca,AdaBoost,Moderate,High,633
+pca,AdaBoost,Moderate,Low,2492
+pca,AdaBoost,Moderate,Moderate,4375
+pca,Bayes (QDA),High,High,2849
+pca,Bayes (QDA),High,Low,78
+pca,Bayes (QDA),High,Moderate,1573
+pca,Bayes (QDA),Low,High,23
+pca,Bayes (QDA),Low,Low,15891
+pca,Bayes (QDA),Low,Moderate,2086
+pca,Bayes (QDA),Moderate,High,435
+pca,Bayes (QDA),Moderate,Low,2322
+pca,Bayes (QDA),Moderate,Moderate,4743
+pca,Decision Tree,High,High,2999
+pca,Decision Tree,High,Low,161
+pca,Decision Tree,High,Moderate,1340
+pca,Decision Tree,Low,High,67
+pca,Decision Tree,Low,Low,15922
+pca,Decision Tree,Low,Moderate,2011
+pca,Decision Tree,Moderate,High,728
+pca,Decision Tree,Moderate,Low,2712
+pca,Decision Tree,Moderate,Moderate,4060
+pca,Fisher LDA,High,High,3185
+pca,Fisher LDA,High,Low,17
+pca,Fisher LDA,High,Moderate,1298
+pca,Fisher LDA,Low,High,65
+pca,Fisher LDA,Low,Low,13747
+pca,Fisher LDA,Low,Moderate,4188
+pca,Fisher LDA,Moderate,High,796
+pca,Fisher LDA,Moderate,Low,1076
+pca,Fisher LDA,Moderate,Moderate,5628
+pca,Min. distance (Euclidean),High,High,3308
+pca,Min. distance (Euclidean),High,Low,101
+pca,Min. distance (Euclidean),High,Moderate,1091
+pca,Min. distance (Euclidean),Low,High,64
+pca,Min. distance (Euclidean),Low,Low,13025
+pca,Min. distance (Euclidean),Low,Moderate,4911
+pca,Min. distance (Euclidean),Moderate,High,921
+pca,Min. distance (Euclidean),Moderate,Low,1663
+pca,Min. distance (Euclidean),Moderate,Moderate,4916
+pca,Min. distance (Mahalanobis),High,High,3185
+pca,Min. distance (Mahalanobis),High,Low,17
+pca,Min. distance (Mahalanobis),High,Moderate,1298
+pca,Min. distance (Mahalanobis),Low,High,65
+pca,Min. distance (Mahalanobis),Low,Low,13747
+pca,Min. distance (Mahalanobis),Low,Moderate,4188
+pca,Min. distance (Mahalanobis),Moderate,High,796
+pca,Min. distance (Mahalanobis),Moderate,Low,1076
+pca,Min. distance (Mahalanobis),Moderate,Moderate,5628
+pca,Random Forest,High,High,3094
+pca,Random Forest,High,Low,135
+pca,Random Forest,High,Moderate,1271
+pca,Random Forest,Low,High,49
+pca,Random Forest,Low,Low,16014
+pca,Random Forest,Low,Moderate,1937
+pca,Random Forest,Moderate,High,663
+pca,Random Forest,Moderate,Low,2579
+pca,Random Forest,Moderate,Moderate,4258
+pca,SVM RBF,High,High,3008
+pca,SVM RBF,High,Low,115
+pca,SVM RBF,High,Moderate,1377
+pca,SVM RBF,Low,High,36
+pca,SVM RBF,Low,Low,16356
+pca,SVM RBF,Low,Moderate,1608
+pca,SVM RBF,Moderate,High,554
+pca,SVM RBF,Moderate,Low,2711
+pca,SVM RBF,Moderate,Moderate,4235
+pca,SVM linear,High,High,3082
+pca,SVM linear,High,Low,102
+pca,SVM linear,High,Moderate,1316
+pca,SVM linear,Low,High,43
+pca,SVM linear,Low,Low,16268
+pca,SVM linear,Low,Moderate,1689
+pca,SVM linear,Moderate,High,603
+pca,SVM linear,Moderate,Low,2610
+pca,SVM linear,Moderate,Moderate,4287
+pca,Stacking,High,High,3221
+pca,Stacking,High,Low,101
+pca,Stacking,High,Moderate,1178
+pca,Stacking,Low,High,48
+pca,Stacking,Low,Low,16077
+pca,Stacking,Low,Moderate,1875
+pca,Stacking,Moderate,High,751
+pca,Stacking,Moderate,Low,2484
+pca,Stacking,Moderate,Moderate,4265
+pca,kNN,High,High,2899
+pca,kNN,High,Low,180
+pca,kNN,High,Moderate,1421
+pca,kNN,Low,High,31
+pca,kNN,Low,Low,16364
+pca,kNN,Low,Moderate,1605
+pca,kNN,Moderate,High,505
+pca,kNN,Moderate,Low,2877
+pca,kNN,Moderate,Moderate,4118
+selecao,AdaBoost,High,High,3162
+selecao,AdaBoost,High,Low,98
+selecao,AdaBoost,High,Moderate,1240
+selecao,AdaBoost,Low,High,57
+selecao,AdaBoost,Low,Low,16008
+selecao,AdaBoost,Low,Moderate,1935
+selecao,AdaBoost,Moderate,High,713
+selecao,AdaBoost,Moderate,Low,2389
+selecao,AdaBoost,Moderate,Moderate,4398
+selecao,Bayes (QDA),High,High,2834
+selecao,Bayes (QDA),High,Low,93
+selecao,Bayes (QDA),High,Moderate,1573
+selecao,Bayes (QDA),Low,High,32
+selecao,Bayes (QDA),Low,Low,15922
+selecao,Bayes (QDA),Low,Moderate,2046
+selecao,Bayes (QDA),Moderate,High,437
+selecao,Bayes (QDA),Moderate,Low,2447
+selecao,Bayes (QDA),Moderate,Moderate,4616
+selecao,Decision Tree,High,High,3035
+selecao,Decision Tree,High,Low,86
+selecao,Decision Tree,High,Moderate,1379
+selecao,Decision Tree,Low,High,49
+selecao,Decision Tree,Low,Low,15868
+selecao,Decision Tree,Low,Moderate,2083
+selecao,Decision Tree,Moderate,High,665
+selecao,Decision Tree,Moderate,Low,2418
+selecao,Decision Tree,Moderate,Moderate,4417
+selecao,Fisher LDA,High,High,3135
+selecao,Fisher LDA,High,Low,17
+selecao,Fisher LDA,High,Moderate,1348
+selecao,Fisher LDA,Low,High,59
+selecao,Fisher LDA,Low,Low,13942
+selecao,Fisher LDA,Low,Moderate,3999
+selecao,Fisher LDA,Moderate,High,708
+selecao,Fisher LDA,Moderate,Low,1147
+selecao,Fisher LDA,Moderate,Moderate,5645
+selecao,Min. distance (Euclidean),High,High,3234
+selecao,Min. distance (Euclidean),High,Low,178
+selecao,Min. distance (Euclidean),High,Moderate,1088
+selecao,Min. distance (Euclidean),Low,High,50
+selecao,Min. distance (Euclidean),Low,Low,12711
+selecao,Min. distance (Euclidean),Low,Moderate,5239
+selecao,Min. distance (Euclidean),Moderate,High,728
+selecao,Min. distance (Euclidean),Moderate,Low,1707
+selecao,Min. distance (Euclidean),Moderate,Moderate,5065
+selecao,Min. distance (Mahalanobis),High,High,3135
+selecao,Min. distance (Mahalanobis),High,Low,17
+selecao,Min. distance (Mahalanobis),High,Moderate,1348
+selecao,Min. distance (Mahalanobis),Low,High,59
+selecao,Min. distance (Mahalanobis),Low,Low,13942
+selecao,Min. distance (Mahalanobis),Low,Moderate,3999
+selecao,Min. distance (Mahalanobis),Moderate,High,708
+selecao,Min. distance (Mahalanobis),Moderate,Low,1147
+selecao,Min. distance (Mahalanobis),Moderate,Moderate,5645
+selecao,Random Forest,High,High,3125
+selecao,Random Forest,High,Low,117
+selecao,Random Forest,High,Moderate,1258
+selecao,Random Forest,Low,High,53
+selecao,Random Forest,Low,Low,16071
+selecao,Random Forest,Low,Moderate,1876
+selecao,Random Forest,Moderate,High,646
+selecao,Random Forest,Moderate,Low,2501
+selecao,Random Forest,Moderate,Moderate,4353
+selecao,SVM RBF,High,High,3059
+selecao,SVM RBF,High,Low,123
+selecao,SVM RBF,High,Moderate,1318
+selecao,SVM RBF,Low,High,35
+selecao,SVM RBF,Low,Low,16393
+selecao,SVM RBF,Low,Moderate,1572
+selecao,SVM RBF,Moderate,High,548
+selecao,SVM RBF,Moderate,Low,2671
+selecao,SVM RBF,Moderate,Moderate,4281
+selecao,SVM linear,High,High,3129
+selecao,SVM linear,High,Low,115
+selecao,SVM linear,High,Moderate,1256
+selecao,SVM linear,Low,High,40
+selecao,SVM linear,Low,Low,16308
+selecao,SVM linear,Low,Moderate,1652
+selecao,SVM linear,Moderate,High,611
+selecao,SVM linear,Moderate,Low,2597
+selecao,SVM linear,Moderate,Moderate,4292
+selecao,Stacking,High,High,3224
+selecao,Stacking,High,Low,95
+selecao,Stacking,High,Moderate,1181
+selecao,Stacking,Low,High,50
+selecao,Stacking,Low,Low,16053
+selecao,Stacking,Low,Moderate,1897
+selecao,Stacking,Moderate,High,728
+selecao,Stacking,Moderate,Low,2400
+selecao,Stacking,Moderate,Moderate,4372
+selecao,kNN,High,High,3007
+selecao,kNN,High,Low,118
+selecao,kNN,High,Moderate,1375
+selecao,kNN,Low,High,28
+selecao,kNN,Low,Low,16241
+selecao,kNN,Low,Moderate,1731
+selecao,kNN,Moderate,High,533
+selecao,kNN,Moderate,Low,2611
+selecao,kNN,Moderate,Moderate,4356

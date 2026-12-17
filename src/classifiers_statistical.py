@@ -1,50 +1,9 @@
 """
-Classificadores estatísticos.
+Classificadores estatísticos: Distância Mínima (Euclidiana e Mahalanobis), Fisher LDA e
+Bayes com covariância completa (QDA).
 
-- Distância Mínima (Euclidiana e Mahalanobis).
-- Fisher LDA.
-- Bayes com gaussianas de covariância completa (QDA), não Naive.
-
-1. Distância Mínima
-   No treino, calcula a média (o "centro") de cada classe. Um paciente novo é atribuído
-   à classe cujo centro está mais perto.
-   - Euclidiana: distância "normal"; todas as features contam igual e as correlações
-     entre features são ignoradas.
-   - Mahalanobis: usa a matriz de covariância (comum às 3 classes, "pooled") para ter
-     em conta a escala e a correlação entre features. Duas features muito correlacionadas
-     (ex.: IMC e cintura) deixam de contar a dobrar.
-   Não usa as probabilidades a priori das classes: ignora que Low é 60% dos pacientes.
-
-2. Fisher LDA
-   Projeta os dados nas direções que melhor separam as classes (as mesmas do LDA da
-   feature_reduction.py; com 3 classes, no máximo 2) e, nesse espaço, aplica a Distância
-   Mínima Euclidiana aos centros das classes. Como a projeção do LDA "normaliza" a
-   dispersão dentro das classes, isto equivale a usar Mahalanobis no espaço projetado.
-
-3. Bayes (QDA)
-   Assume que cada classe segue uma gaussiana com média E matriz de covariância próprias
-   (completa, ao contrário do Naive Bayes, que assume features independentes) e escolhe
-   a classe com maior probabilidade a posteriori, usando também as probabilidades a
-   priori (60/25/15). As fronteiras entre classes são quadráticas (curvas).
-   reg_param: junta um pouco da identidade a cada covariância, (1 - r)·Σ + r·I, para
-   evitar covariâncias (quase) singulares, por exemplo colunas one-hot quase constantes
-   dentro de uma classe.
-
-predict_proba na Distância Mínima: não é uma probabilidade "verdadeira". Usa-se
-exp(-d²/2), normalizado para somar 1 (d = distância a cada centro): quanto mais perto do
-centro, maior o valor. Serve para calcular a ROC-AUC.
-
-Colinearidade: pulse_pressure = sistólica - diastólica. Com as três, a matriz de
-covariância é singular (Mahalanobis, Fisher LDA e Bayes precisam de a inverter). Por isso,
-antes destes classificadores usa-se drop_collinear(), que tira a pulse_pressure quando a
-sistólica e a diastólica também estão presentes (é a menos discriminativa das três).
-
-Uso:
-    from src.classifiers_statistical import STATISTICAL_CLASSIFIERS, drop_collinear
-
-    cols = drop_collinear(select_features(X_train_p, y_train, method="kw", k=3))
-    clf = STATISTICAL_CLASSIFIERS["bayes"]().fit(X_train_p[cols], y_train)
-    y_pred = clf.predict(X_val_p[cols])
+Antes de os usar, drop_collinear() tira a pulse_pressure (sistólica - diastólica), para a
+matriz de covariância não ficar singular.
 """
 
 import sys

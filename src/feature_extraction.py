@@ -1,21 +1,5 @@
 """
-Feature extraction: criar features novas a partir das originais.
-
-Features novas (todas numéricas):
-- pulse_pressure   = sistólica - diastólica       (pressão de pulso, em mmHg)
-- waist_bmi_ratio  = cintura / IMC                (distribuição da gordura)
-- age_bmi          = idade x IMC                  (interação: ser mais velho E ter IMC alto)
-- fbs_hba1c        = glicemia em jejum x HbA1c    (interação entre os dois marcadores de glicose)
-
-O preprocessing.py trata estas colunas como numéricas e normaliza-as automaticamente.
-
-Atenção: pulse_pressure é uma combinação linear da sistólica e da diastólica. Se as três
-forem usadas ao mesmo tempo, a matriz de covariância fica singular (dá erro no Fisher LDA,
-na distância de Mahalanobis e no Bayes). Nesses classificadores, usar só duas das três.
-
-Uso:
-    from src.feature_extraction import add_features
-    X = add_features(X)
+Cria 4 features novas: pulse_pressure, waist_bmi_ratio, age_bmi e fbs_hba1c.
 """
 
 import sys

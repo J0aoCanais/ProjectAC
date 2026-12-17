@@ -1,28 +1,6 @@
 """
-Pré-processamento (fit SÓ no treino).
-
-Passos (por esta ordem):
-1. Valores em falta
-   - ordinais (alcohol_consumption, income_bracket): preencher com a moda do treino
-     e acrescentar uma coluna 0/1 "<feature>_missing" a dizer se o valor faltava;
-   - nominais (smoking_status): categoria própria "Missing".
-2. Encoding
-   - ordinais -> inteiros pela ordem natural (ex.: Sedentary=0, Moderate=1, Active=2);
-   - nominais -> one-hot (uma coluna 0/1 por categoria, sem a primeira, para evitar
-     colunas redundantes, que dão problemas ao LDA / Mahalanobis / Bayes).
-3. Normalização das numéricas e ordinais: "zscore" ou "minmax" (para comparar).
-
-Porquê fit só no treino: a moda, as categorias e a média/desvio padrão (ou mín/máx)
-são aprendidos no treino e depois aplicados tal e qual à validação e ao teste.
-Se fossem calculados com todos os dados, a informação do teste "vazava" para o treino
-e os resultados ficavam otimistas.
-
-Features criadas na feature extraction (colunas que não estão nas listas de ordinais
-e nominais) são tratadas automaticamente como numéricas.
-
-Uso:
-    from src.preprocessing import preprocess
-    X_train_p, X_val_p, X_test_p = preprocess(X_train, X_val, X_test, scaling="zscore")
+Pré-processamento: valores em falta, encoding das categóricas e normalização (z-score ou
+min-max). O fit é feito só no treino.
 """
 
 import sys

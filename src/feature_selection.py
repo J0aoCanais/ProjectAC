@@ -1,56 +1,6 @@
 """
-Seleção de features (calculada só no treino).
-
-- Ranking pelo Kruskal-Wallis.
-- Ranking pela ROC-AUC de cada feature (one-vs-rest).
-- Correlação entre features: remover as redundantes.
-- Curse of dimensionality: desempenho vs nº de features (top-k).
-
-Recebe os dados já pré-processados (preprocessing.py), isto é, tudo numérico e sem NaN.
-
-Porquê só no treino: escolher as features também é "aprender com os dados". Se o ranking
-fosse feito com a validação ou o teste, a escolha já teria visto esses pacientes e o
-desempenho medido depois ficava otimista (o mesmo raciocínio do scaler).
-
-1. Kruskal-Wallis (filtro univariado)
-   Para cada feature, testa se as 3 classes (Low/Moderate/High) vêm da mesma distribuição.
-   Usa ranks em vez dos valores, por isso não assume normalidade e é robusto a outliers.
-   Quanto maior a estatística H, mais a feature separa as classes. (O p-value é sempre
-   minúsculo com 9000 pacientes, por isso ordena-se pelo H e não pelo p-value.)
-
-2. ROC-AUC por feature (filtro univariado)
-   Usa o próprio valor da feature como "score" para separar cada classe das outras duas
-   (one-vs-rest) e calcula a AUC. Uma AUC de 0.3 separa tão bem como 0.7 (só está ao
-   contrário), por isso usa-se max(AUC, 1 - AUC). Valor final = média das 3 classes.
-   0.5 = a feature não ajuda nada; 1 = separa perfeitamente.
-
-3. Correlação entre features (redundância)
-   Os dois rankings olham para cada feature sozinha: duas features quase iguais ficam
-   ambas no topo, mas a segunda não traz informação nova. Percorre-se o ranking do
-   melhor para o pior e descarta-se uma feature se |correlação| > limiar com alguma
-   feature já escolhida (fica a que tem melhor ranking).
-   Usa-se a correlação de Spearman (baseada em ordens), como na EDA: várias features
-   não seguem uma distribuição normal e há outliers.
-   Atenção: pulse_pressure = sistólica - diastólica é uma combinação linear de duas
-   features, e isso não aparece na correlação par a par. Para Fisher LDA / Mahalanobis /
-   Bayes continua a ser preciso não usar as três ao mesmo tempo.
-
-4. Curse of dimensionality
-   Treina um classificador com as top-k features (k = 1, 2, ..., todas), mede no
-   conjunto de VALIDAÇÃO e repete para várias partições (seeds). Mais features nem
-   sempre é melhor: as features inúteis acrescentam ruído e "afastam" os pontos uns dos
-   outros (pior para classificadores baseados em distâncias, como o kNN).
-   O k escolhido aqui é depois usado no run_experiments.py; o teste só se usa no fim.
-
-5. Impacto do limiar de correlação
-   O limiar de 0.9 é uma escolha. Para ver o seu impacto, repete-se a curva para vários
-   limiares (0.80, 0.85, 0.90, 0.95 e sem filtro) e compara-se o melhor desempenho de cada um.
-
-Uso:
-    from src.feature_selection import select_features
-
-    cols = select_features(X_train_p, y_train, method="kw", k=10)
-    X_train_s, X_val_s, X_test_s = X_train_p[cols], X_val_p[cols], X_test_p[cols]
+Seleção de features, calculada só no treino: rankings pelo Kruskal-Wallis e pela ROC-AUC,
+remoção das features muito correlacionadas (Spearman) e desempenho vs nº de features.
 """
 
 import sys

@@ -1,43 +1,6 @@
 """
-Redução de dimensionalidade (fit só no treino).
-
-- PCA: escolher o nº de componentes (variância explicada).
-- LDA: no máximo 2 componentes (3 classes).
-
-Recebe os dados já pré-processados (preprocessing.py): tudo numérico, sem NaN e normalizado.
-
-Diferença entre seleção e redução:
-- seleção (feature_selection.py): fica com algumas das features originais, tal como estão;
-- redução (este ficheiro): cria features novas, que são combinações lineares de todas as
-  originais.
-
-1. PCA (não supervisionado: não usa as classes)
-   Procura as direções em que os dados variam mais. PC1 é a direção com mais variância,
-   PC2 a seguinte (perpendicular à PC1), etc. Escolhe-se o nº de componentes pela
-   variância explicada acumulada (ex.: as primeiras n que juntas explicam 95%).
-   Precisa dos dados normalizados: sem isso, as features com valores grandes 
-   dominavam as que têm valores pequenos.
-   Como mais variância não quer dizer mais útil para separar as classes,
-   mede-se também o desempenho em função do nº de componentes.
-
-2. LDA (supervisionado: usa as classes)
-   Procura as direções que melhor separam as classes: afasta as médias das classes e,
-   ao mesmo tempo, deixa cada classe o mais "apertada" possível. Com C classes há no
-   máximo C - 1 direções úteis -> com 3 classes (Low/Moderate/High), no máximo 2.
-
-Porquê fit só no treino: o PCA aprende as direções (e a média) e o LDA aprende as médias
-e covariâncias das classes. Se usassem a validação ou o teste, a informação desses
-pacientes "vazava" para o treino e os resultados ficavam otimistas.
-
-Nota: pulse_pressure = sistólica - diastólica faz com que uma direção tenha variância 0.
-O PCA simplesmente põe essa componente no fim (variância explicada ~0) e o LDA do
-sklearn (solver "svd") lida com isso sem dar erro.
-
-Uso:
-    from src.feature_reduction import pca_reduce, lda_reduce
-
-    X_train_r, X_val_r, X_test_r, pca = pca_reduce(X_train_p, X_val_p, X_test_p, n_components=0.95)
-    X_train_r, X_val_r, X_test_r, lda = lda_reduce(X_train_p, y_train, X_val_p, X_test_p)
+Redução de dimensionalidade com PCA e LDA (no máximo 2 componentes, porque há 3 classes).
+O fit é feito só no treino.
 """
 
 import sys

@@ -1,16 +1,6 @@
 """
-Carregamento do dataset (data/raw/diabetes_risk.csv).
-
-- Ler o CSV, retirar `patient_id`, separar X (17 features) e y (`diabetes_risk`).
-- Codificar y: Low=0, Moderate=1, High=2.
-- Definir as listas de features numéricas, ordinais e nominais.
-
-Os valores em falta NÃO são tratados aqui (ficam NaN); isso é feito em
-preprocessing.py, com fit só no treino.
-
-Uso:
-    from src.data_loading import load_data
-    X, y = load_data()
+Lê o dataset, separa X (17 features) e y (Low=0, Moderate=1, High=2) e define os tipos de
+features. Os valores em falta são tratados em preprocessing.py.
 """
 
 from pathlib import Path

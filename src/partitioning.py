@@ -1,21 +1,5 @@
 """
-Partição treino / validação / teste.
-
-- Split estratificado 60/20/20 (classes desequilibradas: 60/25/15).
-- Gerar N partições com seeds diferentes para as repetições.
-
-Papel de cada conjunto:
-- treino:    ajustar os modelos (e o scaler, PCA, LDA, seleção de features);
-- validação: escolher hiperparâmetros e variantes do pipeline;
-- teste:     medir o desempenho final (usado só no fim).
-
-Uso:
-    from src.partitioning import split_data, repeated_splits
-
-    X_train, X_val, X_test, y_train, y_val, y_test = split_data(X, y, seed=0)
-
-    for seed, (X_train, X_val, X_test, y_train, y_val, y_test) in repeated_splits(X, y, n_repeats=10):
-        ...
+Partição estratificada treino/validação/teste (60/20/20), repetida com várias seeds.
 """
 
 import sys

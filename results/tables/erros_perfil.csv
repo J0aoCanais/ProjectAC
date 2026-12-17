@@ -1,0 +1,10 @@
+true,pred,fasting_blood_sugar,hba1c_level,age,bmi,n
+Low,High,210.0,7.8,51.0,23.5,49
+Low,Low,147.0,6.4,42.0,21.6,16039
+Low,Moderate,183.0,7.2,48.0,24.1,1912
+Moderate,High,215.0,7.9,48.0,25.0,696
+Moderate,Low,165.0,6.8,47.0,22.9,2313
+Moderate,Moderate,187.0,7.3,49.0,24.0,4491
+High,High,232.0,8.3,50.0,25.1,3214
+High,Low,168.0,7.0,47.0,23.35,64
+High,Moderate,194.0,7.4,49.0,24.1,1222
