@@ -1,6 +1,6 @@
 """
-Redução de dimensionalidade com PCA e LDA (no máximo 2 componentes, porque há 3 classes).
-O fit é feito só no treino.
+Dimensionality reduction with PCA and LDA (at most 2 components, since there are 3 classes).
+Fitted on the training set only.
 """
 
 import sys
@@ -12,7 +12,7 @@ import matplotlib.pyplot as plt
 from sklearn.decomposition import PCA
 from sklearn.discriminant_analysis import LinearDiscriminantAnalysis
 
-# Tem de vir antes dos "from src... import ...".
+# Must come before the "from src... import ..." lines.
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 
 from src.data_loading import CLASS_NAMES, load_data
@@ -21,80 +21,80 @@ from src.feature_selection import FIGURES_DIR, TABLES_DIR, make_knn, performance
 from src.partitioning import N_REPEATS, repeated_splits, split_data
 from src.preprocessing import preprocess
 
-VARIANCE_TARGET = 0.95   # fração da variância que o PCA deve guardar
+VARIANCE_TARGET = 0.95   # fraction of the variance PCA should keep
 
-# Cores das classes iguais às da EDA (01_eda.ipynb): um só tom (azul), claro -> escuro,
-# porque as classes têm ordem (Low < Moderate < High)
+# Same class colours as the EDA (01_eda.ipynb): one hue (blue), light -> dark,
+# because the classes are ordered (Low < Moderate < High)
 CLASS_COLORS = {"Low": "#84b9f3", "Moderate": "#257de0", "High": "#0f4a96"}
 
 def pca_reduce(X_train, X_val, X_test, n_components=VARIANCE_TARGET):
-    """Ajusta o PCA no treino e aplica-o aos três conjuntos.
+    """Fits PCA on the training set and applies it to the three sets.
     n_components:
-    - número inteiro (ex.: 10) = ficar com essas componentes;
-    - número entre 0 e 1 (ex.: 0.95) = ficar com as componentes necessárias para
-      explicar essa fração da variância.
-    Devolve (X_train_r, X_val_r, X_test_r, pca), com colunas PC1, PC2, ...
+    - integer (e.g. 10) = keep that many components;
+    - number between 0 and 1 (e.g. 0.95) = keep the components needed to
+      explain that fraction of the variance.
+    Returns (X_train_r, X_val_r, X_test_r, pca), with columns PC1, PC2, ...
     """
     pca = PCA(n_components=n_components).fit(X_train)
-    colunas = [f"PC{i + 1}" for i in range(pca.n_components_)]
+    columns = [f"PC{i + 1}" for i in range(pca.n_components_)]
 
-    X_train_r = pd.DataFrame(pca.transform(X_train), columns=colunas, index=X_train.index)
-    X_val_r = pd.DataFrame(pca.transform(X_val), columns=colunas, index=X_val.index)
-    X_test_r = pd.DataFrame(pca.transform(X_test), columns=colunas, index=X_test.index)
+    X_train_r = pd.DataFrame(pca.transform(X_train), columns=columns, index=X_train.index)
+    X_val_r = pd.DataFrame(pca.transform(X_val), columns=columns, index=X_val.index)
+    X_test_r = pd.DataFrame(pca.transform(X_test), columns=columns, index=X_test.index)
     return X_train_r, X_val_r, X_test_r, pca
 
 
 def lda_reduce(X_train, y_train, X_val, X_test, n_components=2):
-    """Ajusta o LDA no treino (com as classes) e aplica-o aos três conjuntos.
+    """Fits LDA on the training set (with the classes) and applies it to the three sets.
 
-    Com 3 classes, n_components pode ser 1 ou 2.
-    Devolve (X_train_r, X_val_r, X_test_r, lda), com colunas LD1, LD2.
+    With 3 classes, n_components can be 1 or 2.
+    Returns (X_train_r, X_val_r, X_test_r, lda), with columns LD1, LD2.
     """
     lda = LinearDiscriminantAnalysis(n_components=n_components).fit(X_train, y_train)
-    colunas = [f"LD{i + 1}" for i in range(n_components)]
+    columns = [f"LD{i + 1}" for i in range(n_components)]
 
-    X_train_r = pd.DataFrame(lda.transform(X_train), columns=colunas, index=X_train.index)
-    X_val_r = pd.DataFrame(lda.transform(X_val), columns=colunas, index=X_val.index)
-    X_test_r = pd.DataFrame(lda.transform(X_test), columns=colunas, index=X_test.index)
+    X_train_r = pd.DataFrame(lda.transform(X_train), columns=columns, index=X_train.index)
+    X_val_r = pd.DataFrame(lda.transform(X_val), columns=columns, index=X_val.index)
+    X_test_r = pd.DataFrame(lda.transform(X_test), columns=columns, index=X_test.index)
     return X_train_r, X_val_r, X_test_r, lda
 
 
 def explained_variance_table(pca):
-    """Tabela com a variância explicada por cada componente e a acumulada."""
-    tabela = pd.DataFrame({
-        "componente": [f"PC{i + 1}" for i in range(pca.n_components_)],
-        "variancia": pca.explained_variance_ratio_,
+    """Table with the variance explained by each component and the cumulative one."""
+    table = pd.DataFrame({
+        "component": [f"PC{i + 1}" for i in range(pca.n_components_)],
+        "variance": pca.explained_variance_ratio_,
     })
-    tabela["acumulada"] = tabela["variancia"].cumsum()
-    return tabela
+    table["cumulative"] = table["variance"].cumsum()
+    return table
 
 
 def n_components_for(pca, variance):
-    """Nº mínimo de componentes para explicar pelo menos `variance` (ex.: 0.95) da variância."""
-    acumulada = np.cumsum(pca.explained_variance_ratio_)
-    return int(np.argmax(acumulada >= variance)) + 1   # argmax = primeira posição onde é True
+    """Minimum number of components that explain at least `variance` (e.g. 0.95) of the variance."""
+    cumulative = np.cumsum(pca.explained_variance_ratio_)
+    return int(np.argmax(cumulative >= variance)) + 1   # argmax = first position where it is True
 
 
 def top_loadings(pca, feature_names, n_pcs=3, n_features=5):
-    """Para as primeiras n_pcs componentes, as n_features originais com mais peso.
-    Ajuda a perceber o que cada componente "representa"."""
-    linhas = []
+    """For the first n_pcs components, the n_features original features with the largest weight.
+    Helps to understand what each component "represents"."""
+    rows = []
     for i in range(n_pcs):
-        pesos = pd.Series(pca.components_[i], index=feature_names)
-        maiores = pesos.abs().sort_values(ascending=False).head(n_features).index
-        for f in maiores:
-            linhas.append({"componente": f"PC{i + 1}", "feature": f, "peso": pesos[f]})
-    return pd.DataFrame(linhas)
+        weights = pd.Series(pca.components_[i], index=feature_names)
+        largest = weights.abs().sort_values(ascending=False).head(n_features).index
+        for f in largest:
+            rows.append({"component": f"PC{i + 1}", "feature": f, "weight": weights[f]})
+    return pd.DataFrame(rows)
 
-# Esta secção de código foi desenvolvida com recurso a Inteligência Artificial.
+# This section of the code was developed with the help of Artificial Intelligence.
 
 def plot_explained_variance(pca, path=None):
-    """Variância explicada acumulada em função do nº de componentes, com as linhas de 90/95/99%."""
-    acumulada = np.cumsum(pca.explained_variance_ratio_)
-    n = np.arange(1, len(acumulada) + 1)
+    """Cumulative explained variance versus the number of components, with the 90/95/99% lines."""
+    cumulative = np.cumsum(pca.explained_variance_ratio_)
+    n = np.arange(1, len(cumulative) + 1)
 
     fig, ax = plt.subplots(figsize=(8, 4.5))
-    ax.plot(n, acumulada, color="#257de0", lw=2, marker="o", ms=4)
+    ax.plot(n, cumulative, color="#257de0", lw=2, marker="o", ms=4)
     for v in [0.90, 0.95, 0.99]:
         k = n_components_for(pca, v)
         ax.axhline(v, color="#999999", ls="--", lw=1)
@@ -112,11 +112,11 @@ def plot_explained_variance(pca, path=None):
 
 
 def plot_lda(X_lda, y, path=None):
-    """Pacientes projetados nas 2 componentes do LDA, uma cor por classe."""
+    """Patients projected on the 2 LDA components, one colour per class."""
     fig, ax = plt.subplots(figsize=(7, 5.5))
-    for c, nome in enumerate(CLASS_NAMES):
-        pontos = X_lda[y == c]
-        ax.scatter(pontos["LD1"], pontos["LD2"], s=6, alpha=0.5, color=CLASS_COLORS[nome], label=nome)
+    for c, name in enumerate(CLASS_NAMES):
+        points = X_lda[y == c]
+        ax.scatter(points["LD1"], points["LD2"], s=6, alpha=0.5, color=CLASS_COLORS[name], label=name)
     ax.set_xlabel("LD1")
     ax.set_ylabel("LD2")
     ax.set_title("LDA — training set projection (seed 0)")
@@ -129,39 +129,39 @@ def plot_lda(X_lda, y, path=None):
 
 
 def reduction_performance(X, y, n_repeats=N_REPEATS, make_clf=make_knn, scaling="zscore"):
-    """Impacto da redução no desempenho (no conjunto de VALIDAÇÃO), para várias partições.
+    """Impact of the reduction on performance (on the VALIDATION set), for several splits.
 
-    Em cada seed (tudo ajustado só no treino dessa seed):
-    - PCA com 1, 2, ..., todas as componentes;
-    - LDA com 1 e 2 componentes;
-    - sem redução (todas as features), para comparar.
-    Devolve uma tabela (seed, method, k, f1_macro, roc_auc).
+    In each seed (everything fitted on that seed's training set only):
+    - PCA with 1, 2, ..., all components;
+    - LDA with 1 and 2 components;
+    - no reduction (all features), for comparison.
+    Returns a table (seed, method, k, f1_macro, roc_auc).
     """
     results = []
     for seed, (X_train, X_val, X_test, y_train, y_val, _) in repeated_splits(X, y, n_repeats):
         X_train_p, X_val_p, X_test_p = preprocess(X_train, X_val, X_test, scaling=scaling)
 
-        # PCA: as componentes já vêm ordenadas (PC1 = mais variância), por isso
-        # "top-k componentes" funciona como o top-k do ranking na seleção.
+        # PCA: the components are already ordered (PC1 = most variance), so
+        # "top-k components" works like the top-k of the selection ranking.
         X_train_r, X_val_r, _, _ = pca_reduce(X_train_p, X_val_p, X_test_p, n_components=None)
-        curva = performance_vs_k(X_train_r, y_train, X_val_r, y_val, list(X_train_r.columns), make_clf)
-        curva["method"] = "pca"
-        curva["seed"] = seed
-        results.append(curva)
+        curve = performance_vs_k(X_train_r, y_train, X_val_r, y_val, list(X_train_r.columns), make_clf)
+        curve["method"] = "pca"
+        curve["seed"] = seed
+        results.append(curve)
 
-        # LDA: 1 e 2 componentes
+        # LDA: 1 and 2 components
         X_train_r, X_val_r, _, _ = lda_reduce(X_train_p, y_train, X_val_p, X_test_p, n_components=2)
-        curva = performance_vs_k(X_train_r, y_train, X_val_r, y_val, ["LD1", "LD2"], make_clf)
-        curva["method"] = "lda"
-        curva["seed"] = seed
-        results.append(curva)
+        curve = performance_vs_k(X_train_r, y_train, X_val_r, y_val, ["LD1", "LD2"], make_clf)
+        curve["method"] = "lda"
+        curve["seed"] = seed
+        results.append(curve)
 
-        # Sem redução: todas as features pré-processadas
-        todas = list(X_train_p.columns)
-        curva = performance_vs_k(X_train_p, y_train, X_val_p, y_val, todas, make_clf, ks=[len(todas)])
-        curva["method"] = "nenhuma"
-        curva["seed"] = seed
-        results.append(curva)
+        # No reduction: all pre-processed features
+        all_cols = list(X_train_p.columns)
+        curve = performance_vs_k(X_train_p, y_train, X_val_p, y_val, all_cols, make_clf, ks=[len(all_cols)])
+        curve["method"] = "none"
+        curve["seed"] = seed
+        results.append(curve)
 
     return pd.concat(results, ignore_index=True)
 
@@ -174,47 +174,47 @@ if __name__ == "__main__":
     TABLES_DIR.mkdir(parents=True, exist_ok=True)
     FIGURES_DIR.mkdir(parents=True, exist_ok=True)
 
-    print("Features depois do pré-processamento:", X_train_p.shape[1])
+    print("Features after pre-processing:", X_train_p.shape[1])
 
-    # 1. PCA (seed 0, com todas as componentes para ver a variância)
+    # 1. PCA (seed 0, with all components to see the variance)
     _, _, _, pca = pca_reduce(X_train_p, X_val_p, X_test_p, n_components=None)
-    tabela = explained_variance_table(pca)
-    tabela.to_csv(TABLES_DIR / "pca_variancia_explicada.csv", index=False)
-    plot_explained_variance(pca, FIGURES_DIR / "pca_variancia_explicada.png")
+    table = explained_variance_table(pca)
+    table.to_csv(TABLES_DIR / "pca_explained_variance.csv", index=False)
+    plot_explained_variance(pca, FIGURES_DIR / "pca_explained_variance.png")
 
-    print("\nPCA - variância explicada (primeiras 10 componentes):")
-    print(tabela.head(10).round(3).to_string(index=False))
+    print("\nPCA - explained variance (first 10 components):")
+    print(table.head(10).round(3).to_string(index=False))
     for v in [0.90, 0.95, 0.99]:
-        print(f"Componentes para {int(v * 100)}% da variância: {n_components_for(pca, v)}")
+        print(f"Components for {int(v * 100)}% of the variance: {n_components_for(pca, v)}")
 
-    print("\nFeatures com mais peso nas 3 primeiras componentes:")
+    print("\nFeatures with the largest weight in the first 3 components:")
     print(top_loadings(pca, X_train_p.columns).round(3).to_string(index=False))
 
     # 2. LDA (seed 0)
     X_train_lda, _, _, lda = lda_reduce(X_train_p, y_train, X_val_p, X_test_p, n_components=2)
-    plot_lda(X_train_lda, y_train, FIGURES_DIR / "lda_projecao.png")
-    print("\nLDA - fração da separação entre classes em cada componente:",
+    plot_lda(X_train_lda, y_train, FIGURES_DIR / "lda_projection.png")
+    print("\nLDA - fraction of the class separation in each component:",
           lda.explained_variance_ratio_.round(3).tolist())
 
-    # 3. Impacto no desempenho (N_REPEATS partições, kNN, validação)
-    print(f"\nA calcular o desempenho com PCA / LDA / sem redução ({N_REPEATS} partições)...")
+    # 3. Impact on performance (N_REPEATS splits, kNN, validation)
+    print(f"\nComputing performance with PCA / LDA / no reduction ({N_REPEATS} splits)...")
     res = reduction_performance(X, y, n_repeats=N_REPEATS)
-    res.to_csv(TABLES_DIR / "reducao_desempenho.csv", index=False)
+    res.to_csv(TABLES_DIR / "reduction_performance.csv", index=False)
 
-    resumo = res.groupby(["method", "k"])[["f1_macro", "roc_auc"]].agg(["mean", "std"])
-    pca_resumo = resumo.loc["pca"]
-    melhor_k = pca_resumo[("f1_macro", "mean")].idxmax()
+    summary = res.groupby(["method", "k"])[["f1_macro", "roc_auc"]].agg(["mean", "std"])
+    pca_summary = summary.loc["pca"]
+    best_k = pca_summary[("f1_macro", "mean")].idxmax()
 
-    print("\nF1 macro e ROC-AUC na validação (média ± std nas seeds), kNN (k=15):")
-    linhas = [
-        ("sem redução", resumo.loc["nenhuma"].iloc[0]),
-        ("LDA, 1 componente", resumo.loc[("lda", 1)]),
-        ("LDA, 2 componentes", resumo.loc[("lda", 2)]),
-        (f"PCA, {melhor_k} componentes (melhor)", pca_resumo.loc[melhor_k]),
-        (f"PCA, {n_components_for(pca, 0.95)} componentes (95% var., seed 0)", pca_resumo.loc[n_components_for(pca, 0.95)]),
+    print("\nValidation macro F1 and ROC-AUC (mean ± std over seeds), kNN (k=15):")
+    rows = [
+        ("no reduction", summary.loc["none"].iloc[0]),
+        ("LDA, 1 component", summary.loc[("lda", 1)]),
+        ("LDA, 2 components", summary.loc[("lda", 2)]),
+        (f"PCA, {best_k} components (best)", pca_summary.loc[best_k]),
+        (f"PCA, {n_components_for(pca, 0.95)} components (95% var., seed 0)", pca_summary.loc[n_components_for(pca, 0.95)]),
     ]
-    for nome, r in linhas:
-        print(f"  {nome:<38} F1 {r[('f1_macro', 'mean')]:.3f} ± {r[('f1_macro', 'std')]:.3f}"
+    for name, r in rows:
+        print(f"  {name:<38} F1 {r[('f1_macro', 'mean')]:.3f} ± {r[('f1_macro', 'std')]:.3f}"
               f" | AUC {r[('roc_auc', 'mean')]:.3f} ± {r[('roc_auc', 'std')]:.3f}")
 
-    print("\nTabelas em results/tables/ e gráficos em results/figures/")
+    print("\nTables in results/tables/ and figures in results/figures/")

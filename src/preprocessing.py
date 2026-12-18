@@ -1,6 +1,6 @@
 """
-Pré-processamento: valores em falta, encoding das categóricas e normalização (z-score ou
-min-max). O fit é feito só no treino.
+Pre-processing: missing values, encoding of the categorical features and scaling (z-score or
+min-max). Fitted on the training set only.
 """
 
 import sys
@@ -8,7 +8,7 @@ from pathlib import Path
 
 from sklearn.preprocessing import MinMaxScaler, StandardScaler
 
-# Tem de vir antes dos "from src... import ...".
+# Must come before the "from src... import ..." lines.
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 
 from src.data_loading import NOMINAL_FEATURES, ORDINAL_FEATURES, load_data
@@ -16,46 +16,46 @@ from src.partitioning import split_data
 
 SCALERS = {"zscore": StandardScaler, "minmax": MinMaxScaler}
 
-# Esta secção de código foi desenvolvida com recurso a Inteligência Artificial.
+# This section of the code was developed with the help of Artificial Intelligence.
 class Preprocessor:
-    """Prepara os dados para os classificadores.
+    """Prepares the data for the classifiers.
 
-    Primeiro olha para o treino e guarda o que precisa (fit).
-    Depois usa isso para preparar o treino, a validação e o teste (transform).
+    First looks at the training set and stores what it needs (fit).
+    Then uses it to prepare the training, validation and test sets (transform).
     """
 
     def __init__(self, scaling="zscore"):
-        """Escolhe o tipo de normalização: "zscore" ou "minmax". Dá erro se for outra coisa."""
+        """Chooses the scaling: "zscore" or "minmax". Raises an error otherwise."""
         if scaling not in SCALERS:
-            raise ValueError(f"scaling tem de ser um de {list(SCALERS)}")
+            raise ValueError(f"scaling must be one of {list(SCALERS)}")
         self.scaling = scaling
 
     def fit(self, X):
-        """Olha para o conjunto de treino e guarda o que vai precisar depois:
-        - que colunas são numéricas, ordinais e nominais;
-        - o valor mais comum de cada ordinal (para preencher os valores em falta);
-        - as categorias de cada nominal (para criar as colunas 0/1);
-        - a média e o desvio padrão (z-score) ou o mínimo e o máximo (min-max) de cada coluna.
+        """Looks at the training set and stores what it needs later:
+        - which columns are numerical, ordinal and nominal;
+        - the most frequent value of each ordinal feature (to fill in missing values);
+        - the categories of each nominal feature (to create the 0/1 columns);
+        - the mean and standard deviation (z-score) or the minimum and maximum (min-max) of each column.
         """
-        # Colunas numéricas = todas as que não são ordinais nem nominais
+        # Numerical columns = all that are neither ordinal nor nominal
         self.numeric_cols = [c for c in X.columns if c not in ORDINAL_FEATURES and c not in NOMINAL_FEATURES]
         self.ordinal_cols = [c for c in ORDINAL_FEATURES if c in X.columns]
         self.nominal_cols = [c for c in NOMINAL_FEATURES if c in X.columns]
 
-        # 1. Moda de cada ordinal e quais têm valores em falta (aprendido no treino)
+        # 1. Mode of each ordinal feature and which ones have missing values (learned on training)
         self.modes = {c: X[c].mode()[0] for c in self.ordinal_cols}
         self.missing_cols = [c for c in self.ordinal_cols if X[c].isna().any()]
 
-        # 2. Categorias de cada nominal vistas no treino (a primeira é descartada)
+        # 2. Categories of each nominal feature seen in training (the first is dropped)
         self.categories = {c: sorted(X[c].fillna("Missing").unique()) for c in self.nominal_cols}
 
-        # 3. Scaler ajustado às numéricas + ordinais já codificadas
+        # 3. Scaler fitted to the numerical + encoded ordinal features
         to_scale = self.numeric_cols + self.ordinal_cols
         self.scaler = SCALERS[self.scaling]().fit(self._encode(X)[to_scale])
         return self
 
     def _encode(self, X):
-        """Passos 1 e 2 (valores em falta + encoding), sem normalizar."""
+        """Steps 1 and 2 (missing values + encoding), without scaling."""
         out = X[self.numeric_cols].copy()
 
         for c in self.ordinal_cols:
@@ -66,27 +66,27 @@ class Preprocessor:
 
         for c in self.nominal_cols:
             values = X[c].fillna("Missing")
-            # uma coluna 0/1 por categoria, exceto a primeira (fica representada por "tudo a 0")
+            # one 0/1 column per category, except the first (represented by "all 0")
             for cat in self.categories[c][1:]:
                 out[f"{c}_{cat}"] = (values == cat).astype(int)
 
         return out
 
     def transform(self, X):
-        """Prepara um conjunto de dados (treino, validação ou teste) usando o que o fit guardou:
-        preenche os valores em falta, transforma as categorias em números e normaliza."""
+        """Prepares a data set (training, validation or test) using what fit stored:
+        fills in missing values, turns the categories into numbers and scales."""
         out = self._encode(X)
         to_scale = self.numeric_cols + self.ordinal_cols
         out[to_scale] = self.scaler.transform(out[to_scale])
         return out
 
     def fit_transform(self, X):
-        """Atalho: faz o fit e o transform de uma vez. Só se usa no treino."""
+        """Shortcut: fit and transform at once. Only used on the training set."""
         return self.fit(X).transform(X)
 
 
 def preprocess(X_train, X_val, X_test, scaling="zscore"):
-    """Ajusta o pré-processamento no treino e aplica-o aos três conjuntos."""
+    """Fits the pre-processing on the training set and applies it to the three sets."""
     pre = Preprocessor(scaling=scaling).fit(X_train)
     return pre.transform(X_train), pre.transform(X_val), pre.transform(X_test)
 
@@ -101,12 +101,12 @@ if __name__ == "__main__":
         num = ["age", "fasting_blood_sugar", "alcohol_consumption"]
 
         print(f"\n===== {scaling} =====")
-        print("Colunas:", X_train.shape[1], "->", X_train_p.shape[1])
-        print("Valores em falta depois:", int(X_train_p.isna().sum().sum()), int(X_val_p.isna().sum().sum()), int(X_test_p.isna().sum().sum()))
-        print("\nTreino (média, desvio padrão, mín, máx):")
+        print("Columns:", X_train.shape[1], "->", X_train_p.shape[1])
+        print("Missing values after:", int(X_train_p.isna().sum().sum()), int(X_val_p.isna().sum().sum()), int(X_test_p.isna().sum().sum()))
+        print("\nTraining (mean, standard deviation, min, max):")
         print(X_train_p[num].agg(["mean", "std", "min", "max"]).round(2))
-        print("\nValidação (não é exatamente 0/1, porque o scaler foi ajustado só no treino):")
+        print("\nValidation (not exactly 0/1, because the scaler was fitted on training only):")
         print(X_val_p[num].agg(["mean", "std", "min", "max"]).round(2))
 
-    print("\nColunas finais:")
+    print("\nFinal columns:")
     print(list(X_train_p.columns))

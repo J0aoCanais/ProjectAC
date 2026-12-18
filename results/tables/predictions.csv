@@ -1,4 +1,4 @@
-seed,paciente,y_true,Min. distance (Euclidean),Min. distance (Mahalanobis),Fisher LDA,Bayes (QDA),kNN,SVM linear,SVM RBF,Decision Tree,Random Forest,AdaBoost,Stacking
+seed,patient,y_true,Min. distance (Euclidean),Min. distance (Mahalanobis),Fisher LDA,Bayes (QDA),kNN,SVM linear,SVM RBF,Decision Tree,Random Forest,AdaBoost,Stacking
 0,3643,1,1,1,1,1,1,1,1,1,1,1,1
 0,7569,2,2,2,2,2,2,2,2,2,2,2,2
 0,12204,0,1,1,1,1,0,0,0,0,0,0,0

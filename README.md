@@ -1,8 +1,8 @@
 # ProjectAC — Diabetes Risk Prediction
 
-Projeto de Aprendizagem Computacional 2026/2027: prever o risco de diabetes (Low, Moderate, High) a partir de dados demográficos, clínicos e de estilo de vida de 15 000 pacientes.
+Machine Learning project 2026/2027: predicting diabetes risk (Low, Moderate, High) from demographic, clinical and lifestyle data of 15 000 patients.
 
-## Instalação
+## Installation
 
 ```bash
 python3 -m venv .venv
@@ -10,31 +10,33 @@ source .venv/bin/activate
 pip install -r requirements.txt
 ```
 
-## Como correr
+## How to run
 
-Correr a partir da pasta do projeto, por esta ordem:
+Run from the project folder, in this order:
 
 ```bash
-python src/feature_selection.py         # rankings, correlação, curse of dimensionality
-python src/feature_reduction.py         # PCA e LDA
-python src/classifiers_statistical.py   # classificadores estatísticos vs nº de features
-python run_experiments.py               # todos os classificadores (demora cerca de 35-40 min)
-python src/error_analysis.py            # análise de erros (usa as previsões do anterior)
+python src/feature_selection.py         # rankings, correlation, curse of dimensionality
+python src/feature_reduction.py         # PCA and LDA
+python src/classifiers_statistical.py   # statistical classifiers vs number of features
+python run_experiments.py               # all classifiers (takes about 35-40 min)
+python src/error_analysis.py            # error analysis (uses the predictions of the previous step)
 python src/clustering.py                # clustering (extra)
 ```
 
-As tabelas ficam em `results/tables/` e os gráficos em `results/figures/`.
+Tables are saved in `results/tables/` and figures in `results/figures/`.
 
-Para um teste rápido (substitui as tabelas das experiências, por isso convém voltar a correr tudo no fim):
+For a quick test (it overwrites the experiment tables, so run everything again at the end):
 
 ```bash
-python run_experiments.py --repeats 1 --models kNN "Fisher LDA" --variants selecao
+python run_experiments.py --repeats 1 --models kNN "Fisher LDA" --variants selection
 ```
 
 Notebooks:
-- `notebooks/01_eda.ipynb`: análise exploratória
-- `notebooks/02_resultados.ipynb`: resultados (correr depois dos scripts)
+- `notebooks/01_eda.ipynb`: exploratory data analysis
+- `notebooks/02_results.ipynb`: results (run after the scripts)
 
-## Inteligência Artificial
+A summary of the results is in `results/summary.md`.
 
-Partes do código foram desenvolvidas com recurso a Inteligência Artificial. Estão assinaladas nos ficheiros.
+## Artificial Intelligence
+
+Parts of the code were developed with the help of Artificial Intelligence. They are marked in the files.

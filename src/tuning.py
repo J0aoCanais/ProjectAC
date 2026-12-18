@@ -1,6 +1,6 @@
 """
-Escolha de hiperparâmetros: treina cada combinação no treino e fica com a de maior F1 macro
-na validação.
+Hyperparameter choice: trains each combination on the training set and keeps the one with the
+highest validation macro F1.
 """
 
 import sys
@@ -13,12 +13,12 @@ from sklearn.model_selection import ParameterGrid
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 
-# Esta secção de código foi desenvolvida com recurso a Inteligência Artificial.
+# This section of the code was developed with the help of Artificial Intelligence.
 
 
 def grid_search(model, grid, X_train, y_train, X_val, y_val):
-    """Devolve (melhores parâmetros, DataFrame com o resultado de cada combinação)."""
-    combos = list(ParameterGrid(grid))  # grelha vazia -> uma só combinação, {}
+    """Returns (best parameters, DataFrame with the result of each combination)."""
+    combos = list(ParameterGrid(grid))  # empty grid -> a single combination, {}
     rows = []
     for params in combos:
         m = clone(model).set_params(**params)
@@ -48,4 +48,4 @@ if __name__ == "__main__":
     grid = {"n_neighbors": [1, 5, 15, 31, 51], "metric": ["euclidean", "manhattan"]}
     best, table = grid_search(KNeighborsClassifier(), grid, X_train, y_train, X_val, y_val)
     print(table.round(3).to_string(index=False))
-    print("\nMelhor:", best)
+    print("\nBest:", best)

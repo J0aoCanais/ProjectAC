@@ -1,8 +1,8 @@
 """
-Métricas por classe (one-vs-rest) e em média (macro): sensibilidade, especificidade,
-precisão, F1 e ROC-AUC, mais a accuracy. A sensibilidade macro é igual à BACC.
+Per-class (one-vs-rest) and averaged (macro) metrics: sensitivity, specificity,
+precision, F1 and ROC-AUC, plus accuracy. The macro sensitivity equals the BACC.
 
-f1_macro é a média do F1 das 3 classes; mf1_aulas usa a precisão e a sensibilidade macro (T2).
+f1_macro is the mean F1 of the 3 classes; mf1_lectures uses the macro precision and sensitivity (lecture T2).
 """
 
 import sys
@@ -15,21 +15,21 @@ sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 
 from src.data_loading import CLASS_NAMES
 
-# Esta secção de código foi desenvolvida com recurso a Inteligência Artificial.
+# This section of the code was developed with the help of Artificial Intelligence.
 
 METRICS = ["sensitivity", "specificity", "precision", "f1", "roc_auc"]
 
 
 def get_scores(model, X):
-    """Devolve uma matriz (n_exemplos x 3) com um score por classe.
+    """Returns a matrix (n_samples x 3) with one score per class.
 
-    Usa predict_proba se o modelo tiver; senão usa decision_function (ex.: SVM).
-    Se não tiver nenhum dos dois devolve None (fica sem ROC-AUC).
+    Uses predict_proba if the model has it; otherwise decision_function (e.g. SVM).
+    If it has neither, returns None (no ROC-AUC).
     """
     if hasattr(model, "predict_proba"):
         try:
             return model.predict_proba(X)
-        except AttributeError:  # ex.: SVC com probability=False
+        except AttributeError:  # e.g. SVC with probability=False
             pass
     if hasattr(model, "decision_function"):
         return model.decision_function(X)
@@ -37,9 +37,9 @@ def get_scores(model, X):
 
 
 def compute_metrics(y_true, y_pred, scores=None, n_classes=len(CLASS_NAMES)):
-    """Calcula as métricas por classe e a média macro.
+    """Computes the per-class metrics and the macro average.
 
-    Devolve um dicionário, por exemplo:
+    Returns a dictionary, for example:
         {"accuracy": ..., "f1_macro": ..., "f1_Low": ..., "sensitivity_High": ..., ...}
     """
     y_true = np.asarray(y_true)
@@ -52,8 +52,8 @@ def compute_metrics(y_true, y_pred, scores=None, n_classes=len(CLASS_NAMES)):
 
     for k in range(n_classes):
         tp = cm[k, k]
-        fn = cm[k, :].sum() - tp      # eram da classe k mas foram para outra
-        fp = cm[:, k].sum() - tp      # foram para a classe k mas eram de outra
+        fn = cm[k, :].sum() - tp      # were class k but were predicted as another
+        fp = cm[:, k].sum() - tp      # were predicted as class k but were another
         tn = total - tp - fn - fp
 
         sens = tp / (tp + fn) if tp + fn > 0 else 0.0
@@ -74,42 +74,42 @@ def compute_metrics(y_true, y_pred, scores=None, n_classes=len(CLASS_NAMES)):
         res[f"{m}_macro"] = np.mean(per_class[m])
 
     mpr, mss = res["precision_macro"], res["sensitivity_macro"]
-    res["mf1_aulas"] = 2 * mpr * mss / (mpr + mss)
+    res["mf1_lectures"] = 2 * mpr * mss / (mpr + mss)
 
     return res
 
 
 def iqr(x):
-    """Amplitude interquartil: Q3 - Q1."""
+    """Interquartile range: Q3 - Q1."""
     return np.percentile(x, 75) - np.percentile(x, 25)
 
 
 def summarize(results, group_cols=("variant", "model"), metrics=None):
-    """Agrega os resultados das repetições.
+    """Aggregates the results of the repeats.
 
-    results: DataFrame com uma linha por (repetição, variante, modelo) e uma coluna por métrica.
-    Devolve, para cada grupo e métrica: média, desvio padrão, mediana e IQR.
+    results: DataFrame with one row per (repeat, variant, model) and one column per metric.
+    Returns, for each group and metric: mean, standard deviation, median and IQR.
     """
     group_cols = list(group_cols)
     if metrics is None:
-        metrics = ["accuracy"] + [f"{m}_macro" for m in METRICS] + ["mf1_aulas"]
+        metrics = ["accuracy"] + [f"{m}_macro" for m in METRICS] + ["mf1_lectures"]
 
     summary = results.groupby(group_cols)[metrics].agg(["mean", "std", "median", iqr])
-    # colunas com um só nível: f1_macro_mean, f1_macro_std, ...
+    # single-level columns: f1_macro_mean, f1_macro_std, ...
     summary.columns = [f"{m}_{stat}" for m, stat in summary.columns]
     return summary.reset_index()
 
 
 def format_mean_std(summary, metric):
-    """Texto "média ± std" de uma métrica, útil para as tabelas do relatório."""
+    """Text "mean ± std" of a metric, for the report tables."""
     return summary[f"{metric}_mean"].map("{:.3f}".format) + " ± " + summary[f"{metric}_std"].map("{:.3f}".format)
 
 
 if __name__ == "__main__":
-    # Teste pequeno com um exemplo feito à mão
+    # Small test with a hand-made example
     y_true = [0, 0, 0, 0, 1, 1, 1, 2, 2, 2]
     y_pred = [0, 0, 0, 1, 1, 1, 2, 2, 2, 0]
-    print("Matriz de confusão (linhas = verdadeiro, colunas = previsto):")
+    print("Confusion matrix (rows = true, columns = predicted):")
     print(confusion_matrix(y_true, y_pred))
 
     m = compute_metrics(y_true, y_pred)

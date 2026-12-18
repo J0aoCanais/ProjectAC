@@ -1,6 +1,6 @@
 """
-Seleção de features, calculada só no treino: rankings pelo Kruskal-Wallis e pela ROC-AUC,
-remoção das features muito correlacionadas (Spearman) e desempenho vs nº de features.
+Feature selection, computed on the training set only: Kruskal-Wallis and ROC-AUC rankings,
+removal of highly correlated features (Spearman) and performance vs number of features.
 """
 
 import sys
@@ -13,7 +13,7 @@ from scipy.stats import kruskal
 from sklearn.metrics import f1_score, roc_auc_score
 from sklearn.neighbors import KNeighborsClassifier
 
-# Tem de vir antes dos "from src... import ...".
+# Must come before the "from src... import ..." lines.
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 
 from src.data_loading import load_data
@@ -25,21 +25,21 @@ PROJECT_ROOT = Path(__file__).resolve().parent.parent
 TABLES_DIR = PROJECT_ROOT / "results" / "tables"
 FIGURES_DIR = PROJECT_ROOT / "results" / "figures"
 
-CORR_THRESHOLD = 0.9   # |correlação| acima disto = features redundantes
-CORR_THRESHOLDS = [0.80, 0.85, 0.90, 0.95, None]   # limiares a comparar (None = sem filtro)
+CORR_THRESHOLD = 0.9   # |correlation| above this = redundant features
+CORR_THRESHOLDS = [0.80, 0.85, 0.90, 0.95, None]   # thresholds to compare (None = no filter)
 METHODS = ["kw", "auc"]
 
 
 def kruskal_wallis_ranking(X, y):
-    """Devolve uma tabela (feature, H, p_value) ordenada do H maior para o menor."""
+    """Returns a table (feature, H, p_value) sorted from the largest to the smallest H."""
     rows = []
     for col in X.columns:
-        valores = X[col]
-        low = valores[y == 0]        # valores da feature nos pacientes Low
-        moderate = valores[y == 1]   # valores da feature nos pacientes Moderate
-        high = valores[y == 2]       # valores da feature nos pacientes High
-        if valores.nunique() == 1:
-            h, p = 0.0, 1.0   # feature constante no treino: não separa nada (e o kruskal dava erro)
+        values = X[col]
+        low = values[y == 0]        # feature values of the Low patients
+        moderate = values[y == 1]   # feature values of the Moderate patients
+        high = values[y == 2]       # feature values of the High patients
+        if values.nunique() == 1:
+            h, p = 0.0, 1.0   # constant feature in training: separates nothing (and kruskal would fail)
         else:
             h, p = kruskal(low, moderate, high)
         rows.append({"feature": col, "H": h, "p_value": p})
@@ -47,67 +47,67 @@ def kruskal_wallis_ranking(X, y):
 
 
 def roc_auc_ranking(X, y):
-    """Devolve uma tabela com a AUC one-vs-rest de cada feature, por classe e a média,
-    ordenada da média maior para a menor. Usa max(AUC, 1 - AUC)."""
+    """Returns a table with the one-vs-rest AUC of each feature, per class and the mean,
+    sorted from the largest to the smallest mean. Uses max(AUC, 1 - AUC)."""
     classes = sorted(y.unique())
     rows = []
     for col in X.columns:
         row = {"feature": col}
         for c in classes:
-            auc = roc_auc_score(y == c, X[col])   # classe c (positivo) vs as outras duas
+            auc = roc_auc_score(y == c, X[col])   # class c (positive) vs the other two
             row[f"auc_{c}"] = max(auc, 1 - auc)
-        row["auc_mean"] = (row["auc_0"] + row["auc_1"] + row["auc_2"]) / 3   # média das 3 classes
+        row["auc_mean"] = (row["auc_0"] + row["auc_1"] + row["auc_2"]) / 3   # mean of the 3 classes
         rows.append(row)
     return pd.DataFrame(rows).sort_values("auc_mean", ascending=False).reset_index(drop=True)
 
 
 def rank_features(X, y, method="kw"):
-    """Lista das features da melhor para a pior, segundo "kw" ou "auc"."""
+    """List of features from best to worst, according to "kw" or "auc"."""
     if method == "kw":
         return kruskal_wallis_ranking(X, y)["feature"].tolist()
     if method == "auc":
         return roc_auc_ranking(X, y)["feature"].tolist()
-    raise ValueError(f"method tem de ser um de {METHODS}")
+    raise ValueError(f"method must be one of {METHODS}")
 
 
 def correlation_filter(X, ranking, threshold=CORR_THRESHOLD):
-    """Percorre o ranking do melhor para o pior e descarta as features redundantes.
+    """Goes through the ranking from best to worst and discards the redundant features.
 
-    Devolve (kept, dropped):
-    - kept: features que ficam, pela ordem do ranking;
-    - dropped: {feature descartada: (feature já escolhida com que está correlacionada, correlação)}.
+    Returns (kept, dropped):
+    - kept: features that are kept, in ranking order;
+    - dropped: {discarded feature: (already chosen feature it is correlated with, correlation)}.
     """
-    corr = X[ranking].corr(method="spearman").abs()   # correlação de Spearman entre todas as features
-    kept = []      # features que ficam (pela ordem do ranking)
-    dropped = {}   # features descartadas: {feature: (feature com que está correlacionada, correlação)}
+    corr = X[ranking].corr(method="spearman").abs()   # Spearman correlation between all features
+    kept = []      # kept features (in ranking order)
+    dropped = {}   # discarded features: {feature: (correlated feature, correlation)}
     for col in ranking:
-        # a feature já escolhida mais correlacionada com esta
+        # the already chosen feature most correlated with this one
         if kept:
-            mais_parecida = corr.loc[col, kept].idxmax()
-            valor = corr.loc[col, mais_parecida]
-            if valor > threshold:
-                dropped[col] = (mais_parecida, round(valor, 3))
+            most_similar = corr.loc[col, kept].idxmax()
+            value = corr.loc[col, most_similar]
+            if value > threshold:
+                dropped[col] = (most_similar, round(value, 3))
                 continue
         kept.append(col)
     return kept, dropped
 
 
 def select_features(X_train, y_train, method="kw", k=None, corr_threshold=CORR_THRESHOLD):
-    """Escolhe as features usando só o treino.
+    """Chooses the features using the training set only.
 
-    1. ordena as features por Kruskal-Wallis ("kw") ou ROC-AUC ("auc");
-    2. tira as redundantes (|correlação| > corr_threshold); None = não tirar nenhuma;
-    3. fica com as k melhores (k=None = todas as que sobraram).
-    Devolve a lista de colunas a usar no treino, validação e teste.
+    1. ranks the features by Kruskal-Wallis ("kw") or ROC-AUC ("auc");
+    2. removes the redundant ones (|correlation| > corr_threshold); None = remove none;
+    3. keeps the k best (k=None = all remaining).
+    Returns the list of columns to use in training, validation and test.
     """
-    # 1. ordenar as features da melhor para a pior
+    # 1. rank the features from best to worst
     ranking = rank_features(X_train, y_train, method)
 
-    # 2. tirar as redundantes 
+    # 2. remove the redundant ones
     if corr_threshold is not None:
         ranking, _ = correlation_filter(X_train, ranking, corr_threshold)
 
-    # 3. ficar só com as k melhores
+    # 3. keep only the k best
     if k is not None:
         ranking = ranking[:k]
 
@@ -115,17 +115,17 @@ def select_features(X_train, y_train, method="kw", k=None, corr_threshold=CORR_T
 
 
 def make_knn():
-    """Classificador usado por defeito na curva do curse of dimensionality.
-    O kNN usa distâncias entre pacientes, por isso é dos mais afetados por features inúteis."""
+    """Default classifier for the curse of dimensionality curve.
+    kNN uses distances between patients, so it is among the most affected by useless features."""
     return KNeighborsClassifier(n_neighbors=15)
 
 
 def performance_vs_k(X_train, y_train, X_val, y_val, ranking, make_clf=make_knn, ks=None):
-    """Curse of dimensionality: treina com as top-k features do ranking e mede na validação.
+    """Curse of dimensionality: trains with the top-k features of the ranking and measures on validation.
 
-    Devolve uma tabela (k, f1_macro, roc_auc) com uma linha por valor de k.
-    f1_macro = média do F1 das 3 classes (não favorece a classe maioritária, Low).
-    roc_auc  = AUC one-vs-rest, média das 3 classes.
+    Returns a table (k, f1_macro, roc_auc) with one row per value of k.
+    f1_macro = mean F1 of the 3 classes (does not favour the majority class, Low).
+    roc_auc  = one-vs-rest AUC, mean of the 3 classes.
     """
     if ks is None:
         ks = range(1, len(ranking) + 1)
@@ -142,46 +142,46 @@ def performance_vs_k(X_train, y_train, X_val, y_val, ranking, make_clf=make_knn,
         })
     return pd.DataFrame(rows)
 
-# Esta secção de código foi desenvolvida com recurso a Inteligência Artificial.
+# This section of the code was developed with the help of Artificial Intelligence.
 
 def curse_of_dimensionality(X, y, n_repeats=N_REPEATS, make_clf=make_knn, corr_threshold=CORR_THRESHOLD,
                             scaling="zscore"):
-    """Repete a curva desempenho-vs-k para várias partições (seeds) e para os dois rankings.
-    Em cada seed, o pré-processamento e o ranking são refeitos só com o treino dessa seed.
-    Devolve uma tabela com todas as linhas (seed, method, k, f1_macro, roc_auc).
+    """Repeats the performance-vs-k curve for several splits (seeds) and both rankings.
+    In each seed, the pre-processing and the ranking are redone with that seed's training set only.
+    Returns a table with all rows (seed, method, k, f1_macro, roc_auc).
     """
     results = []
     for seed, (X_train, X_val, X_test, y_train, y_val, _) in repeated_splits(X, y, n_repeats):
         X_train_p, X_val_p, _ = preprocess(X_train, X_val, X_test, scaling=scaling)
         for method in METHODS:
             ranking = select_features(X_train_p, y_train, method=method, corr_threshold=corr_threshold)
-            curva = performance_vs_k(X_train_p, y_train, X_val_p, y_val, ranking, make_clf)
-            curva["seed"] = seed
-            curva["method"] = method
-            results.append(curva)
+            curve = performance_vs_k(X_train_p, y_train, X_val_p, y_val, ranking, make_clf)
+            curve["seed"] = seed
+            curve["method"] = method
+            results.append(curve)
     return pd.concat(results, ignore_index=True)
 
 
 def threshold_sensitivity(X, y, thresholds=CORR_THRESHOLDS, n_repeats=N_REPEATS, make_clf=make_knn,
                           max_k=10, scaling="zscore"):
-    """Impacto do limiar de correlação no desempenho (validação), para várias partições.
+    """Impact of the correlation threshold on validation performance, for several splits.
 
-    Para cada limiar, faz a curva desempenho-vs-k (ranking Kruskal-Wallis) até max_k features.
-    Só se vai até max_k porque o melhor k fica bem abaixo disso (ver a curva completa).
-    Devolve uma tabela (seed, threshold, n_features, k, f1_macro, roc_auc).
-    "n_features" = quantas features sobram depois do filtro.
+    For each threshold, computes the performance-vs-k curve (Kruskal-Wallis ranking) up to max_k features.
+    It only goes up to max_k because the best k is well below it (see the full curve).
+    Returns a table (seed, threshold, n_features, k, f1_macro, roc_auc).
+    "n_features" = how many features remain after the filter.
     """
     results = []
     for seed, (X_train, X_val, X_test, y_train, y_val, _) in repeated_splits(X, y, n_repeats):
         X_train_p, X_val_p, _ = preprocess(X_train, X_val, X_test, scaling=scaling)
         for t in thresholds:
             ranking = select_features(X_train_p, y_train, method="kw", corr_threshold=t)
-            curva = performance_vs_k(X_train_p, y_train, X_val_p, y_val, ranking, make_clf,
+            curve = performance_vs_k(X_train_p, y_train, X_val_p, y_val, ranking, make_clf,
                                      ks=range(1, max_k + 1))
-            curva["seed"] = seed
-            curva["threshold"] = "sem filtro" if t is None else f"{t:.2f}"   # texto, para agrupar
-            curva["n_features"] = len(ranking)
-            results.append(curva)
+            curve["seed"] = seed
+            curve["threshold"] = "no filter" if t is None else f"{t:.2f}"   # text, for grouping
+            curve["n_features"] = len(ranking)
+            results.append(curve)
     return pd.concat(results, ignore_index=True)
 
 
@@ -189,19 +189,19 @@ METRIC_LABELS = {"f1_macro": "macro F1", "roc_auc": "ROC-AUC"}
 
 
 def plot_curse(summary, metric="f1_macro", path=None):
-    """Gráfico da média ± desvio padrão (nas seeds) da métrica em função de k, um traço por ranking."""
+    """Plot of the mean ± standard deviation (over seeds) of the metric versus k, one line per ranking."""
 
-    cores = {"kw": "#257de0", "auc": "#f47230"}
-    nomes = {"kw": "Kruskal-Wallis", "auc": "ROC-AUC"}
+    colors = {"kw": "#257de0", "auc": "#f47230"}
+    names = {"kw": "Kruskal-Wallis", "auc": "ROC-AUC"}
     fig, ax = plt.subplots(figsize=(8, 4.5))
     for method in METHODS:
         s = summary[summary["method"] == method]
-        ax.plot(s["k"], s["mean"], color=cores[method], lw=2, marker="o", ms=4, label=nomes[method])
-        ax.fill_between(s["k"], s["mean"] - s["std"], s["mean"] + s["std"], color=cores[method], alpha=0.15, lw=0)
-    # linha vertical no k com a melhor média (dos dois rankings)
-    melhor = summary.loc[summary["mean"].idxmax()]
-    ax.axvline(melhor["k"], color="#999999", ls="--", lw=1)
-    ax.annotate(f"best: k={int(melhor['k'])} ({melhor['mean']:.3f})", (melhor["k"], melhor["mean"]),
+        ax.plot(s["k"], s["mean"], color=colors[method], lw=2, marker="o", ms=4, label=names[method])
+        ax.fill_between(s["k"], s["mean"] - s["std"], s["mean"] + s["std"], color=colors[method], alpha=0.15, lw=0)
+    # vertical line at the k with the best mean (of both rankings)
+    best = summary.loc[summary["mean"].idxmax()]
+    ax.axvline(best["k"], color="#999999", ls="--", lw=1)
+    ax.annotate(f"best: k={int(best['k'])} ({best['mean']:.3f})", (best["k"], best["mean"]),
                 xytext=(8, 4), textcoords="offset points", fontsize=9, color="#333333")
     ax.set_xlabel("Number of features (top-k of the ranking)")
     ax.set_ylabel(f"Validation {METRIC_LABELS.get(metric, metric)} (mean ± std)")
@@ -223,9 +223,9 @@ if __name__ == "__main__":
     TABLES_DIR.mkdir(parents=True, exist_ok=True)
     FIGURES_DIR.mkdir(parents=True, exist_ok=True)
 
-    print("Features depois do pré-processamento:", X_train_p.shape[1])
+    print("Features after pre-processing:", X_train_p.shape[1])
 
-    # 1. e 2. Rankings (seed 0, só treino) 
+    # 1. and 2. Rankings (seed 0, training only)
     kw = kruskal_wallis_ranking(X_train_p, y_train)
     auc = roc_auc_ranking(X_train_p, y_train)
     ranks = kw[["feature", "H", "p_value"]].merge(auc[["feature", "auc_0", "auc_1", "auc_2", "auc_mean"]], on="feature")
@@ -234,57 +234,57 @@ if __name__ == "__main__":
     ranks.to_csv(TABLES_DIR / "feature_ranking_seed0.csv", index=False)
 
     with pd.option_context("display.width", 140, "display.max_rows", 100):
-        print("\nRanking (Kruskal-Wallis e ROC-AUC, auc_c = classe c vs resto):")
+        print("\nRanking (Kruskal-Wallis and ROC-AUC, auc_c = class c vs rest):")
         print(ranks.round({"H": 1, "auc_0": 3, "auc_1": 3, "auc_2": 3, "auc_mean": 3}).to_string(index=False))
 
-    # Os dois métodos concordam? (correlação de Spearman entre as duas ordens)
-    print("\nConcordância entre os rankings (Spearman):", round(ranks["rank_kw"].corr(ranks["rank_auc"], method="spearman"), 3))
+    # Do the two methods agree? (Spearman correlation between the two orders)
+    print("\nAgreement between the rankings (Spearman):", round(ranks["rank_kw"].corr(ranks["rank_auc"], method="spearman"), 3))
 
-    # 3. Correlação entre features 
+    # 3. Correlation between features
     corr = X_train_p.corr(method="spearman").abs()
-    pares = corr.where(np.triu(np.ones(corr.shape, dtype=bool), k=1)).stack()
-    print("\nPares de features mais correlacionados (|ρ| de Spearman):")
-    print(pares.sort_values(ascending=False).head(10).round(3).to_string())
+    pairs = corr.where(np.triu(np.ones(corr.shape, dtype=bool), k=1)).stack()
+    print("\nMost correlated feature pairs (Spearman |ρ|):")
+    print(pairs.sort_values(ascending=False).head(10).round(3).to_string())
 
     kept, dropped = correlation_filter(X_train_p, kw["feature"].tolist())
-    print(f"\nFiltro de correlação (|ρ| > {CORR_THRESHOLD}): ficam {len(kept)} de {X_train_p.shape[1]}")
-    for col, (por, r) in dropped.items():
-        print(f"  descartada {col}  (ρ={r} com {por})")
+    print(f"\nCorrelation filter (|ρ| > {CORR_THRESHOLD}): {len(kept)} of {X_train_p.shape[1]} kept")
+    for col, (other, r) in dropped.items():
+        print(f"  dropped {col}  (ρ={r} with {other})")
 
-    # 4. Curse of dimensionality (N_REPEATS partições, métrica na validação)
-    print(f"\nA calcular a curva desempenho vs nº de features ({N_REPEATS} partições)...")
-    curva = curse_of_dimensionality(X, y, n_repeats=N_REPEATS)
-    curva.to_csv(TABLES_DIR / "curse_of_dimensionality.csv", index=False)
+    # 4. Curse of dimensionality (N_REPEATS splits, validation metric)
+    print(f"\nComputing the performance vs number of features curve ({N_REPEATS} splits)...")
+    curve = curse_of_dimensionality(X, y, n_repeats=N_REPEATS)
+    curve.to_csv(TABLES_DIR / "curse_of_dimensionality.csv", index=False)
 
     for metric in ["f1_macro", "roc_auc"]:
-        summary = (curva.groupby(["method", "k"])[metric]
+        summary = (curve.groupby(["method", "k"])[metric]
                    .agg(["mean", "std", "count"]).rename(columns={"count": "n_seeds"}).reset_index())
         plot_curse(summary, metric, FIGURES_DIR / f"curse_of_dimensionality_{metric}.png")
-        print(f"\n{metric} na validação (média ± std nas seeds):")
+        print(f"\nValidation {metric} (mean ± std over seeds):")
         for method in METHODS:
             s = summary[summary["method"] == method].set_index("k")
-            melhor = s["mean"].idxmax()
-            print(f"  {method:>3}: melhor k={melhor} -> {s.loc[melhor, 'mean']:.3f} ± {s.loc[melhor, 'std']:.3f}"
-                  f" | k=5: {s.loc[5, 'mean']:.3f} | k=10: {s.loc[10, 'mean']:.3f} | todas (k={s.index.max()}): {s['mean'].iloc[-1]:.3f}")
+            best = s["mean"].idxmax()
+            print(f"  {method:>3}: best k={best} -> {s.loc[best, 'mean']:.3f} ± {s.loc[best, 'std']:.3f}"
+                  f" | k=5: {s.loc[5, 'mean']:.3f} | k=10: {s.loc[10, 'mean']:.3f} | all (k={s.index.max()}): {s['mean'].iloc[-1]:.3f}")
 
-    # 5. Impacto do limiar de correlação
-    print("\nFeatures que ficam com cada limiar (seed 0):")
+    # 5. Impact of the correlation threshold
+    print("\nFeatures kept with each threshold (seed 0):")
     for t in CORR_THRESHOLDS:
         if t is None:
             kept, dropped = kw["feature"].tolist(), {}
         else:
             kept, dropped = correlation_filter(X_train_p, kw["feature"].tolist(), t)
-        nome = "sem filtro" if t is None else f"{t:.2f}"
-        print(f"  {nome:>10}: ficam {len(kept)} | top-3 = {kept[:3]} | descartadas = {list(dropped)}")
+        name = "no filter" if t is None else f"{t:.2f}"
+        print(f"  {name:>10}: {len(kept)} kept | top-3 = {kept[:3]} | dropped = {list(dropped)}")
 
-    print(f"\nA calcular o impacto do limiar de correlação ({N_REPEATS} partições)...")
-    limiares = threshold_sensitivity(X, y)
-    limiares.to_csv(TABLES_DIR / "limiar_correlacao.csv", index=False)
+    print(f"\nComputing the impact of the correlation threshold ({N_REPEATS} splits)...")
+    thr_results = threshold_sensitivity(X, y)
+    thr_results.to_csv(TABLES_DIR / "correlation_threshold.csv", index=False)
 
-    resumo = limiares.groupby(["threshold", "k"])["f1_macro"].agg(["mean", "std"]).reset_index()
-    print("\nF1 macro na validação, no melhor k de cada limiar (média ± std nas seeds):")
-    for nome, s in resumo.groupby("threshold"):
-        melhor = s.loc[s["mean"].idxmax()]
-        print(f"  {nome:>10}: melhor k={int(melhor['k'])} -> {melhor['mean']:.3f} ± {melhor['std']:.3f}")
+    thr_summary = thr_results.groupby(["threshold", "k"])["f1_macro"].agg(["mean", "std"]).reset_index()
+    print("\nValidation macro F1 at the best k of each threshold (mean ± std over seeds):")
+    for name, s in thr_summary.groupby("threshold"):
+        best = s.loc[s["mean"].idxmax()]
+        print(f"  {name:>10}: best k={int(best['k'])} -> {best['mean']:.3f} ± {best['std']:.3f}")
 
-    print("\nTabelas em results/tables/ e gráficos em results/figures/")
+    print("\nTables in results/tables/ and figures in results/figures/")

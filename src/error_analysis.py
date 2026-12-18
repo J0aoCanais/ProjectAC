@@ -1,9 +1,9 @@
 """
-Análise de erros: classes confundidas, perfil dos pacientes mal classificados, limite do
-dataset (classificador ideal) e Bayes de risco mínimo.
+Error analysis: confused classes, profile of the misclassified patients, limit of the
+dataset (ideal classifier) and minimum-risk Bayes.
 
-A fórmula que gerou o dataset só é usada aqui, para interpretar os erros. Nenhum modelo a vê.
-Correr antes o run_experiments.py.
+The formula that generated the dataset is only used here, to interpret the errors. No model sees it.
+Run run_experiments.py first.
 """
 
 import sys
@@ -14,7 +14,7 @@ import numpy as np
 import pandas as pd
 from scipy.stats import norm
 
-# Tem de vir antes dos "from src... import ...".
+# Must come before the "from src... import ..." lines.
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 
 from src.classifiers_statistical import make_bayes
@@ -25,47 +25,47 @@ from src.feature_selection import select_features
 from src.partitioning import N_REPEATS, repeated_splits
 from src.preprocessing import preprocess
 
-# Esta secção de código foi desenvolvida com recurso a Inteligência Artificial.
+# This section of the code was developed with the help of Artificial Intelligence.
 
 TABLES_DIR = PROJECT_ROOT / "results" / "tables"
 FIGURES_DIR = PROJECT_ROOT / "results" / "figures"
-NOISE_STD = 1.5   # ruído usado no generate_dataset.py
+NOISE_STD = 1.5   # noise used in generate_dataset.py
 PROFILE = ["fasting_blood_sugar", "hba1c_level", "age", "bmi"]
 
 
 def error_types(pred):
-    """Para cada modelo, % de pacientes do teste em cada tipo de erro (verdadeira -> prevista)."""
-    models = [c for c in pred.columns if c not in ["seed", "paciente", "y_true"]]
+    """For each model, % of test patients in each type of error (true -> predicted)."""
+    models = [c for c in pred.columns if c not in ["seed", "patient", "y_true"]]
     rows = []
     for m in models:
         row = {"model": m, "errors_%": 100 * (pred[m] != pred["y_true"]).mean()}
         for t in range(3):
             for p in range(3):
                 if t != p:
-                    nome = f"{CLASS_NAMES[t]}->{CLASS_NAMES[p]}"
-                    row[nome] = 100 * ((pred["y_true"] == t) & (pred[m] == p)).mean()
+                    name = f"{CLASS_NAMES[t]}->{CLASS_NAMES[p]}"
+                    row[name] = 100 * ((pred["y_true"] == t) & (pred[m] == p)).mean()
         rows.append(row)
     return pd.DataFrame(rows)
 
 
 def count_wrong_models(pred):
-    """Nº de modelos que falham cada paciente."""
-    models = [c for c in pred.columns if c not in ["seed", "paciente", "y_true"]]
+    """Number of models that misclassify each patient."""
+    models = [c for c in pred.columns if c not in ["seed", "patient", "y_true"]]
     return pred[models].ne(pred["y_true"], axis=0).sum(axis=1)
 
 
 def error_profile(pred, X, model):
-    """Mediana das features principais, por classe verdadeira e classe prevista."""
-    dados = X.loc[pred["paciente"], PROFILE].reset_index(drop=True)
-    dados["true"] = pred["y_true"].map(dict(enumerate(CLASS_NAMES))).to_numpy()
-    dados["pred"] = pred[model].map(dict(enumerate(CLASS_NAMES))).to_numpy()
-    tabela = dados.groupby(["true", "pred"])[PROFILE].median()
-    tabela["n"] = dados.groupby(["true", "pred"]).size()
-    return tabela.loc[CLASS_NAMES]
+    """Median of the main features, by true and predicted class."""
+    data = X.loc[pred["patient"], PROFILE].reset_index(drop=True)
+    data["true"] = pred["y_true"].map(dict(enumerate(CLASS_NAMES))).to_numpy()
+    data["pred"] = pred[model].map(dict(enumerate(CLASS_NAMES))).to_numpy()
+    table = data.groupby(["true", "pred"])[PROFILE].median()
+    table["n"] = data.groupby(["true", "pred"]).size()
+    return table.loc[CLASS_NAMES]
 
 
 def true_score(X):
-    """Risco de cada paciente pela fórmula do generate_dataset.py, sem o ruído."""
+    """Risk score of each patient from the generate_dataset.py formula, without the noise."""
     s = -12 + 0.03 * X["age"] + 0.05 * X["bmi"] + 0.5 * (X["family_history_diabetes"] == "Yes")
     s = s + 0.8 * X["hba1c_level"] + 0.005 * X["fasting_blood_sugar"]
     s = s + 0.001 * X["age"] * X["bmi"] + 0.005 * X["hba1c_level"] * X["fasting_blood_sugar"]
@@ -73,34 +73,34 @@ def true_score(X):
 
 
 def class_limits(score):
-    """Limites Low/Moderate e Moderate/High: percentis 60 e 85 do risco com ruído.
-    O ruído original não está no dataset, por isso simula-se (20 vezes por paciente)."""
+    """Low/Moderate and Moderate/High limits: 60th and 85th percentiles of the noisy score.
+    The original noise is not in the dataset, so it is simulated (20 times per patient)."""
     rng = np.random.default_rng(0)
-    com_ruido = score.to_numpy() + rng.normal(0, NOISE_STD, size=(20, len(score)))
-    return np.percentile(com_ruido, [60, 85])
+    noisy = score.to_numpy() + rng.normal(0, NOISE_STD, size=(20, len(score)))
+    return np.percentile(noisy, [60, 85])
 
 
 def ideal_classifier(score, limits):
-    """Probabilidade de cada classe conhecendo a fórmula (só o ruído é desconhecido)."""
-    abaixo_1 = norm.cdf((limits[0] - score) / NOISE_STD)
-    abaixo_2 = norm.cdf((limits[1] - score) / NOISE_STD)
-    return np.column_stack([abaixo_1, abaixo_2 - abaixo_1, 1 - abaixo_2])
+    """Probability of each class knowing the formula (only the noise is unknown)."""
+    below_1 = norm.cdf((limits[0] - score) / NOISE_STD)
+    below_2 = norm.cdf((limits[1] - score) / NOISE_STD)
+    return np.column_stack([below_1, below_2 - below_1, 1 - below_2])
 
 
 def plot_errors_by_score(pred, score, limits, model, path=None):
-    """% de erro do modelo e do classificador ideal em função do risco sem ruído."""
-    s = score.loc[pred["paciente"]].to_numpy()
+    """Error % of the model and of the ideal classifier versus the noise-free score."""
+    s = score.loc[pred["patient"]].to_numpy()
     ideal = ideal_classifier(s, limits).argmax(axis=1)
     bins = np.arange(np.floor(np.percentile(s, 0.5)), np.ceil(np.percentile(s, 99.5)) + 0.5, 0.5)
-    centro = pd.cut(s, bins, labels=bins[:-1] + 0.25).astype(float)
+    center = pd.cut(s, bins, labels=bins[:-1] + 0.25).astype(float)
 
     fig, ax = plt.subplots(figsize=(8, 4))
-    for nome, y_pred, cor, estilo in [(model, pred[model], "#257de0", "-"), ("Ideal classifier", ideal, "#f47230", "--")]:
-        erro = pd.Series(100 * (np.asarray(y_pred) != pred["y_true"].to_numpy())).groupby(centro).mean()
-        ax.plot(erro.index, erro.values, color=cor, ls=estilo, lw=2, marker="o", ms=4, label=nome)
-    for lim, nome in zip(limits, ["Low | Moderate", "Moderate | High"]):
+    for name, y_pred, color, style in [(model, pred[model], "#257de0", "-"), ("Ideal classifier", ideal, "#f47230", "--")]:
+        error = pd.Series(100 * (np.asarray(y_pred) != pred["y_true"].to_numpy())).groupby(center).mean()
+        ax.plot(error.index, error.values, color=color, ls=style, lw=2, marker="o", ms=4, label=name)
+    for lim, name in zip(limits, ["Low | Moderate", "Moderate | High"]):
         ax.axvline(lim, color="#999999", ls=":", lw=1.2)
-        ax.annotate(nome, (lim, 1), xytext=(4, 0), textcoords="offset points", fontsize=8, color="#333333")
+        ax.annotate(name, (lim, 1), xytext=(4, 0), textcoords="offset points", fontsize=8, color="#333333")
     ax.set_ylim(bottom=0)
     ax.set_xlabel("Noise-free risk score (from the dataset generator)")
     ax.set_ylabel("Test error (%)")
@@ -115,83 +115,83 @@ def plot_errors_by_score(pred, score, limits, model, path=None):
 
 
 def cost_matrix(c):
-    """custo[i, k] = custo de decidir i quando a classe verdadeira é k (0 = Low, ..., 2 = High).
-    Errar por uma classe custa 1 e por duas custa 2; subestimar o risco custa c vezes mais."""
-    custo = np.zeros((3, 3))
+    """cost[i, k] = cost of deciding i when the true class is k (0 = Low, ..., 2 = High).
+    Missing by one class costs 1 and by two costs 2; underestimating the risk costs c times more."""
+    cost = np.zeros((3, 3))
     for i in range(3):
         for k in range(3):
-            custo[i, k] = abs(i - k) * (c if i < k else 1)
-    return custo
+            cost[i, k] = abs(i - k) * (c if i < k else 1)
+    return cost
 
 
 def minimum_risk(proba, c):
-    """Escolhe a classe com menor risco esperado: l_i = soma_k custo[i, k] * P(k | x)."""
+    """Chooses the class with the lowest expected risk: l_i = sum_k cost[i, k] * P(k | x)."""
     return (proba @ cost_matrix(c).T).argmin(axis=1)
 
 
 def minimum_risk_experiment(X, y, costs=(1, 1.5, 2, 3), n_repeats=N_REPEATS):
-    """Bayes com as 3 features selecionadas: decisão normal vs risco mínimo, na validação e no teste."""
+    """Bayes with the 3 selected features: usual decision vs minimum risk, on validation and test."""
     rows = []
     X = add_features(X)
     for seed, (X_train, X_val, X_test, y_train, y_val, y_test) in repeated_splits(X, y, n_repeats):
         X_train, X_val, X_test = preprocess(X_train, X_val, X_test)
         cols = select_features(X_train, y_train, method="kw", k=3)
         bayes = make_bayes().fit(X_train[cols], y_train)
-        for conjunto, Xc, yc in [("validation", X_val, y_val), ("test", X_test, y_test)]:
+        for subset, Xc, yc in [("validation", X_val, y_val), ("test", X_test, y_test)]:
             proba = bayes.predict_proba(Xc[cols])
-            regras = {"minimum error": proba.argmax(axis=1)}
-            regras.update({f"minimum risk, c={c}": minimum_risk(proba, c) for c in costs})
-            for nome, y_pred in regras.items():
-                rows.append({"seed": seed, "set": conjunto, "rule": nome, **compute_metrics(yc, y_pred)})
+            rules = {"minimum error": proba.argmax(axis=1)}
+            rules.update({f"minimum risk, c={c}": minimum_risk(proba, c) for c in costs})
+            for name, y_pred in rules.items():
+                rows.append({"seed": seed, "set": subset, "rule": name, **compute_metrics(yc, y_pred)})
     cols = ["f1_macro", "accuracy", "sensitivity_Low", "sensitivity_Moderate", "sensitivity_High", "specificity_High", "precision_High"]
     return pd.DataFrame(rows).groupby(["set", "rule"])[cols].agg(["mean", "std"])
 
 
 if __name__ == "__main__":
     X, y = load_data()
-    pred = pd.read_csv(TABLES_DIR / "previsoes.csv")
+    pred = pd.read_csv(TABLES_DIR / "predictions.csv")
     model = "Stacking"
 
-    # 1. Tipos de erro
-    tipos = error_types(pred)
-    tipos.to_csv(TABLES_DIR / "erros_por_tipo.csv", index=False)
-    print("Tipos de erro (% do teste):")
-    print(tipos.round(1).to_string(index=False))
+    # 1. Error types
+    types = error_types(pred)
+    types.to_csv(TABLES_DIR / "error_types.csv", index=False)
+    print("Error types (% of the test set):")
+    print(types.round(1).to_string(index=False))
 
     n_models = pred.shape[1] - 3
     n_wrong = count_wrong_models(pred)
-    print(f"\nAcertam todos os {n_models} modelos: {100 * (n_wrong == 0).mean():.1f}% | falham todos: {100 * (n_wrong == n_models).mean():.1f}%")
-    print("% que falha em todos os modelos, por classe verdadeira:")
+    print(f"\nCorrect for all {n_models} models: {100 * (n_wrong == 0).mean():.1f}% | wrong for all: {100 * (n_wrong == n_models).mean():.1f}%")
+    print("% wrong for all models, by true class:")
     print((100 * (n_wrong == n_models).groupby(pred["y_true"]).mean()).round(1).rename(dict(enumerate(CLASS_NAMES))).to_string())
 
-    # 2. Perfil dos erros
-    perfil = error_profile(pred, X, model)
-    perfil.to_csv(TABLES_DIR / "erros_perfil.csv")
-    print(f"\nPerfil (medianas) por classe verdadeira e prevista, {model}:")
-    print(perfil.round(1).to_string())
+    # 2. Error profile
+    profile = error_profile(pred, X, model)
+    profile.to_csv(TABLES_DIR / "error_profile.csv")
+    print(f"\nProfile (medians) by true and predicted class, {model}:")
+    print(profile.round(1).to_string())
 
-    # 3. Limite do dataset
+    # 3. Limit of the dataset
     score = true_score(X)
     limits = class_limits(score)
     ideal = ideal_classifier(score, limits)
-    linhas = []
+    rows = []
     for seed, g in pred.groupby("seed"):
-        p = ideal[g["paciente"]]
-        linhas.append({"seed": seed, **compute_metrics(g["y_true"], p.argmax(axis=1), p)})
+        p = ideal[g["patient"]]
+        rows.append({"seed": seed, **compute_metrics(g["y_true"], p.argmax(axis=1), p)})
     cols = ["accuracy", "f1_macro", "sensitivity_macro", "roc_auc_macro"]
-    limite = pd.DataFrame(linhas)[cols].agg(["mean", "std"])
-    limite.to_csv(TABLES_DIR / "limite_ideal.csv")
-    print("\nClassificador ideal (conhece a fórmula, não o ruído):")
-    print(limite.round(3).to_string())
+    limit = pd.DataFrame(rows)[cols].agg(["mean", "std"])
+    limit.to_csv(TABLES_DIR / "ideal_limit.csv")
+    print("\nIdeal classifier (knows the formula, not the noise):")
+    print(limit.round(3).to_string())
 
-    todos = n_wrong == n_models
-    ideal_errado = ideal[pred["paciente"]].argmax(axis=1) != pred["y_true"]
-    print(f"\nDos casos que falham em todos os modelos, o ideal também falha {100 * ideal_errado[todos].mean():.1f}%")
-    plot_errors_by_score(pred, score, limits, model, FIGURES_DIR / "erros_vs_risco.png")
+    all_wrong = n_wrong == n_models
+    ideal_wrong = ideal[pred["patient"]].argmax(axis=1) != pred["y_true"]
+    print(f"\nOf the cases missed by all models, the ideal classifier also misses {100 * ideal_wrong[all_wrong].mean():.1f}%")
+    plot_errors_by_score(pred, score, limits, model, FIGURES_DIR / "errors_vs_risk.png")
 
-    # 4. Risco mínimo
-    risco = minimum_risk_experiment(X, y)
-    risco.columns = [f"{m}_{e}" for m, e in risco.columns]
-    risco.to_csv(TABLES_DIR / "risco_minimo.csv")
-    print("\nBayes, decisão normal vs risco mínimo (médias):")
-    print(risco[[c for c in risco.columns if c.endswith("mean")]].round(3).to_string())
+    # 4. Minimum risk
+    risk = minimum_risk_experiment(X, y)
+    risk.columns = [f"{m}_{e}" for m, e in risk.columns]
+    risk.to_csv(TABLES_DIR / "minimum_risk.csv")
+    print("\nBayes, usual decision vs minimum risk (means):")
+    print(risk[[c for c in risk.columns if c.endswith("mean")]].round(3).to_string())

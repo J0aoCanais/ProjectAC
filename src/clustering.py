@@ -1,6 +1,6 @@
 """
-Clustering hierárquico (extra): agrupa os pacientes sem usar a classe e compara os grupos com
-Low/Moderate/High. Usa uma amostra de 3000 pacientes.
+Hierarchical clustering (extra): groups the patients without using the class and compares the
+clusters with Low/Moderate/High. Uses a sample of 3000 patients.
 """
 
 import sys
@@ -12,13 +12,13 @@ import pandas as pd
 from scipy.cluster.hierarchy import dendrogram, fcluster, linkage
 from sklearn.metrics import accuracy_score, balanced_accuracy_score
 
-# Tem de vir antes dos "from src... import ...".
+# Must come before the "from src... import ..." lines.
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 
 from src.data_loading import CLASS_NAMES, NUMERIC_FEATURES, ORDINAL_FEATURES, PROJECT_ROOT, load_data
 from src.preprocessing import Preprocessor
 
-# Esta secção de código foi desenvolvida com recurso a Inteligência Artificial.
+# This section of the code was developed with the help of Artificial Intelligence.
 
 SEED = 0
 N_SAMPLE = 3000
@@ -29,27 +29,27 @@ FIGURES_DIR = PROJECT_ROOT / "results" / "figures"
 
 
 def prepare(X):
-    """Normaliza e fica só com as features numéricas e ordinais."""
+    """Scales the data and keeps only the numerical and ordinal features."""
     Xp = Preprocessor("zscore").fit_transform(X)
     return Xp[NUMERIC_FEATURES + list(ORDINAL_FEATURES)].to_numpy()
 
 
 def cluster_all(Z):
-    """Corre as quatro regras de ligação. Devolve {nome: grupo de cada paciente}."""
+    """Runs the four linkage rules. Returns {name: cluster of each patient}."""
     return {f"Hierarchical ({m})": fcluster(linkage(Z, method=m), N_CLUSTERS, criterion="maxclust")
             for m in LINKAGES}
 
 
 def contingency(labels, y):
-    """Nº de pacientes de cada classe em cada grupo."""
-    tabela = pd.crosstab(pd.Series(labels, name="cluster"), pd.Series(np.asarray(y), name="class"))
-    return tabela.rename(columns=dict(enumerate(CLASS_NAMES)))
+    """Number of patients of each class in each cluster."""
+    table = pd.crosstab(pd.Series(labels, name="cluster"), pd.Series(np.asarray(y), name="class"))
+    return table.rename(columns=dict(enumerate(CLASS_NAMES)))
 
 
 def evaluate(labels, y):
-    """Atribui a cada grupo a classe mais frequente e mede accuracy e BACC."""
-    maioria = pd.Series(y).groupby(labels).agg(lambda s: s.mode()[0])
-    y_pred = pd.Series(labels).map(maioria)
+    """Assigns each cluster its most frequent class and measures accuracy and BACC."""
+    majority = pd.Series(y).groupby(labels).agg(lambda s: s.mode()[0])
+    y_pred = pd.Series(labels).map(majority)
     return {
         "n_clusters": len(set(labels)),
         "largest_cluster_%": 100 * pd.Series(labels).value_counts(normalize=True).iloc[0],
@@ -59,7 +59,7 @@ def evaluate(labels, y):
 
 
 def plot_dendrogram(Z, path=None):
-    """Dendrograma (Ward), mostrando só as últimas 30 junções."""
+    """Dendrogram (Ward), showing only the last 30 merges."""
     fig, ax = plt.subplots(figsize=(8, 3.8))
     dendrogram(linkage(Z, method="ward"), truncate_mode="lastp", p=30, ax=ax,
                leaf_font_size=7, color_threshold=0, above_threshold_color="#257de0")
@@ -75,17 +75,17 @@ def plot_dendrogram(Z, path=None):
 
 if __name__ == "__main__":
     X, y = load_data()
-    amostra = X.sample(N_SAMPLE, random_state=SEED).index
-    Z = prepare(X.loc[amostra])
-    y = y.loc[amostra].to_numpy()
+    sample = X.sample(N_SAMPLE, random_state=SEED).index
+    Z = prepare(X.loc[sample])
+    y = y.loc[sample].to_numpy()
 
     labels = cluster_all(Z)
-    tabela = pd.DataFrame([{"algorithm": nome, **evaluate(lab, y)} for nome, lab in labels.items()])
-    tabela.to_csv(TABLES_DIR / "clustering.csv", index=False)
-    print(tabela.round(3).to_string(index=False))
+    table = pd.DataFrame([{"algorithm": name, **evaluate(lab, y)} for name, lab in labels.items()])
+    table.to_csv(TABLES_DIR / "clustering.csv", index=False)
+    print(table.round(3).to_string(index=False))
 
-    for nome in ["Hierarchical (complete)", "Hierarchical (ward)"]:
-        print(f"\n{nome}: pacientes de cada classe por grupo")
-        print(contingency(labels[nome], y))
+    for name in ["Hierarchical (complete)", "Hierarchical (ward)"]:
+        print(f"\n{name}: patients of each class per cluster")
+        print(contingency(labels[name], y))
 
-    plot_dendrogram(Z, FIGURES_DIR / "clustering_dendrograma.png")
+    plot_dendrogram(Z, FIGURES_DIR / "clustering_dendrogram.png")

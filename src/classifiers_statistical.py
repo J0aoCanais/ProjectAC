@@ -1,9 +1,9 @@
 """
-Classificadores estatísticos: Distância Mínima (Euclidiana e Mahalanobis), Fisher LDA e
-Bayes com covariância completa (QDA).
+Statistical classifiers: Minimum Distance (Euclidean and Mahalanobis), Fisher LDA and
+Bayes with full covariance (QDA).
 
-Antes de os usar, drop_collinear() tira a pulse_pressure (sistólica - diastólica), para a
-matriz de covariância não ficar singular.
+Before using them, drop_collinear() removes pulse_pressure (systolic - diastolic), so that
+the covariance matrix is not singular.
 """
 
 import sys
@@ -15,7 +15,7 @@ import matplotlib.pyplot as plt
 from sklearn.base import BaseEstimator, ClassifierMixin
 from sklearn.discriminant_analysis import LinearDiscriminantAnalysis, QuadraticDiscriminantAnalysis
 
-# Tem de vir antes dos "from src... import ...".
+# Must come before the "from src... import ..." lines.
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 
 from src.data_loading import load_data
@@ -24,46 +24,46 @@ from src.feature_selection import FIGURES_DIR, TABLES_DIR, performance_vs_k, sel
 from src.partitioning import N_REPEATS, repeated_splits, split_data
 from src.preprocessing import preprocess
 
-REG_PARAM = 1e-3   # regularização da covariância no Bayes (QDA)
+REG_PARAM = 1e-3   # covariance regularisation in Bayes (QDA)
 BP_FEATURES = ["pulse_pressure", "blood_pressure_systolic", "blood_pressure_diastolic"]
 
 
-# Esta secção de código foi desenvolvida com recurso a Inteligência Artificial.
+# This section of the code was developed with the help of Artificial Intelligence.
 
 class MinimumDistanceClassifier(ClassifierMixin, BaseEstimator):
-    """Distância Mínima aos centros das classes, Euclidiana ou Mahalanobis.
+    """Minimum Distance to the class centres, Euclidean or Mahalanobis.
 
-    O BaseEstimator / ClassifierMixin do sklearn só servem para este classificador
-    funcionar como os do sklearn.
+    BaseEstimator / ClassifierMixin from sklearn only make this classifier
+    work like the sklearn ones.
     """
 
     def __init__(self, metric="euclidean"):
         self.metric = metric
 
     def fit(self, X, y):
-        """Guarda o centro (média) de cada classe e, na Mahalanobis, a inversa da covariância."""
+        """Stores the centre (mean) of each class and, for Mahalanobis, the inverse covariance."""
         if self.metric not in ["euclidean", "mahalanobis"]:
-            raise ValueError('metric tem de ser "euclidean" ou "mahalanobis"')
+            raise ValueError('metric must be "euclidean" or "mahalanobis"')
         X = np.asarray(X, dtype=float)
         y = np.asarray(y)
         self.classes_ = np.unique(y)
         self.means_ = np.array([X[y == c].mean(axis=0) for c in self.classes_])
 
         if self.metric == "mahalanobis":
-            # Covariância "pooled": covariância de cada classe, pesada pelo nº de pacientes
-            # (o atleast_2d é para funcionar também com uma só feature)
-            soma = sum((np.sum(y == c) - 1) * np.atleast_2d(np.cov(X[y == c], rowvar=False))
+            # Pooled covariance: covariance of each class, weighted by its number of patients
+            # (atleast_2d makes it work with a single feature too)
+            weighted_sum = sum((np.sum(y == c) - 1) * np.atleast_2d(np.cov(X[y == c], rowvar=False))
                        for c in self.classes_)
-            cov = soma / (len(y) - len(self.classes_))
-            self.inv_cov_ = np.linalg.pinv(cov)   # pinv: funciona mesmo se a covariância for singular
+            cov = weighted_sum / (len(y) - len(self.classes_))
+            self.inv_cov_ = np.linalg.pinv(cov)   # pinv: works even if the covariance is singular
         return self
 
     def _distances(self, X):
-        """Distância (ao quadrado) de cada paciente ao centro de cada classe: tabela (pacientes x classes)."""
+        """Squared distance of each patient to each class centre: table (patients x classes)."""
         X = np.asarray(X, dtype=float)
         d = np.empty((len(X), len(self.classes_)))
-        for i, centro in enumerate(self.means_):
-            diff = X - centro
+        for i, center in enumerate(self.means_):
+            diff = X - center
             if self.metric == "euclidean":
                 d[:, i] = (diff ** 2).sum(axis=1)
             else:
@@ -71,22 +71,22 @@ class MinimumDistanceClassifier(ClassifierMixin, BaseEstimator):
         return d
 
     def predict(self, X):
-        """Classe do centro mais próximo."""
+        """Class of the nearest centre."""
         return self.classes_[self._distances(X).argmin(axis=1)]
 
     def predict_proba(self, X):
-        """exp(-d²/2) normalizado (ver docstring do módulo). Uma coluna por classe."""
+        """Normalised exp(-d²/2). One column per class."""
         d = self._distances(X)
-        d = d - d.min(axis=1, keepdims=True)   # evita exp de números muito negativos (dá 0)
+        d = d - d.min(axis=1, keepdims=True)   # avoids exp of very negative numbers (gives 0)
         p = np.exp(-d / 2)
         return p / p.sum(axis=1, keepdims=True)
 
 
 class FisherLDAClassifier(ClassifierMixin, BaseEstimator):
-    """Fisher LDA: projeção LDA + Distância Mínima Euclidiana no espaço projetado."""
+    """Fisher LDA: LDA projection + Euclidean Minimum Distance in the projected space."""
 
     def __init__(self, n_components=None):
-        self.n_components = n_components   # None = o máximo possível (2 com 3 classes)
+        self.n_components = n_components   # None = the maximum possible (2 with 3 classes)
 
     def fit(self, X, y):
         self.lda_ = LinearDiscriminantAnalysis(n_components=self.n_components).fit(X, y)
@@ -102,64 +102,64 @@ class FisherLDAClassifier(ClassifierMixin, BaseEstimator):
 
 
 def make_bayes(reg_param=REG_PARAM):
-    """Bayes com gaussianas de covariância completa, uma por classe (QDA do sklearn)."""
+    """Bayes with full-covariance Gaussians, one per class (sklearn QDA)."""
     return QuadraticDiscriminantAnalysis(reg_param=reg_param)
 
 
-# Para criar cada classificador pelo nome (ex.: STATISTICAL_CLASSIFIERS["bayes"]())
+# To create each classifier by name (e.g. STATISTICAL_CLASSIFIERS["bayes"]())
 STATISTICAL_CLASSIFIERS = {
-    "dist_min_euclidiana": lambda: MinimumDistanceClassifier("euclidean"),
-    "dist_min_mahalanobis": lambda: MinimumDistanceClassifier("mahalanobis"),
+    "min_dist_euclidean": lambda: MinimumDistanceClassifier("euclidean"),
+    "min_dist_mahalanobis": lambda: MinimumDistanceClassifier("mahalanobis"),
     "fisher_lda": lambda: FisherLDAClassifier(),
     "bayes": lambda: make_bayes(),
 }
 
-NOMES = {
-    "dist_min_euclidiana": "Min. distance (Euclidean)",
-    "dist_min_mahalanobis": "Min. distance (Mahalanobis)",
+NAMES = {
+    "min_dist_euclidean": "Min. distance (Euclidean)",
+    "min_dist_mahalanobis": "Min. distance (Mahalanobis)",
     "fisher_lda": "Fisher LDA",
     "bayes": "Bayes (QDA)",
 }
 
 def drop_collinear(cols):
-    """Se a pulse_pressure, a sistólica e a diastólica estiverem todas em cols, tira a pulse_pressure."""
+    """If pulse_pressure, systolic and diastolic are all in cols, removes pulse_pressure."""
     if all(c in cols for c in BP_FEATURES):
         return [c for c in cols if c != "pulse_pressure"]
     return list(cols)
 
 
 def statistical_vs_k(X, y, n_repeats=N_REPEATS, scaling="zscore"):
-    """Desempenho (validação) de cada classificador estatístico em função do nº de features.
+    """Validation performance of each statistical classifier versus the number of features.
 
-    Usa o mesmo ranking da seleção (Kruskal-Wallis + filtro de correlação), sem a
-    pulse_pressure quando há colinearidade. Tudo é ajustado só no treino de cada seed.
-    Devolve uma tabela (seed, classifier, k, f1_macro, roc_auc).
+    Uses the same ranking as the selection (Kruskal-Wallis + correlation filter), without
+    pulse_pressure when there is collinearity. Everything is fitted on each seed's training set.
+    Returns a table (seed, classifier, k, f1_macro, roc_auc).
     """
     results = []
     for seed, (X_train, X_val, X_test, y_train, y_val, _) in repeated_splits(X, y, n_repeats):
         X_train_p, X_val_p, _ = preprocess(X_train, X_val, X_test, scaling=scaling)
         ranking = drop_collinear(select_features(X_train_p, y_train, method="kw"))
-        for nome, make_clf in STATISTICAL_CLASSIFIERS.items():
-            curva = performance_vs_k(X_train_p, y_train, X_val_p, y_val, ranking, make_clf)
-            curva["seed"] = seed
-            curva["classifier"] = nome
-            results.append(curva)
+        for name, make_clf in STATISTICAL_CLASSIFIERS.items():
+            curve = performance_vs_k(X_train_p, y_train, X_val_p, y_val, ranking, make_clf)
+            curve["seed"] = seed
+            curve["classifier"] = name
+            results.append(curve)
     return pd.concat(results, ignore_index=True)
 
 
 def plot_statistical_vs_k(summary, path=None):
-    """F1 macro (média ± std nas seeds) em função do nº de features, um traço por classificador."""
-    cores = {
-        "dist_min_euclidiana": "#257de0",
-        "dist_min_mahalanobis": "#f47230",
+    """Macro F1 (mean ± std over seeds) versus the number of features, one line per classifier."""
+    colors = {
+        "min_dist_euclidean": "#257de0",
+        "min_dist_mahalanobis": "#f47230",
         "fisher_lda": "#00b894",
         "bayes": "#f2a600",
     }
     fig, ax = plt.subplots(figsize=(8, 4.5))
-    for nome in STATISTICAL_CLASSIFIERS:
-        s = summary[summary["classifier"] == nome]
-        ax.plot(s["k"], s["mean"], color=cores[nome], lw=2, marker="o", ms=3, label=NOMES[nome])
-        ax.fill_between(s["k"], s["mean"] - s["std"], s["mean"] + s["std"], color=cores[nome], alpha=0.15, lw=0)
+    for name in STATISTICAL_CLASSIFIERS:
+        s = summary[summary["classifier"] == name]
+        ax.plot(s["k"], s["mean"], color=colors[name], lw=2, marker="o", ms=3, label=NAMES[name])
+        ax.fill_between(s["k"], s["mean"] - s["std"], s["mean"] + s["std"], color=colors[name], alpha=0.15, lw=0)
     ax.set_xlabel("Number of features (top-k of the ranking)")
     ax.set_ylabel("Validation macro F1 (mean ± std)")
     ax.set_title(f"Statistical classifiers vs number of features — {N_REPEATS} splits")
@@ -178,31 +178,31 @@ if __name__ == "__main__":
     TABLES_DIR.mkdir(parents=True, exist_ok=True)
     FIGURES_DIR.mkdir(parents=True, exist_ok=True)
 
-    # 1. Verificação rápida (seed 0): as 3 features escolhidas na seleção e todas as features
+    # 1. Quick check (seed 0): the 3 selected features and all features
     X_train, X_val, X_test, y_train, y_val, _ = split_data(X, y, seed=0)
     X_train_p, X_val_p, X_test_p = preprocess(X_train, X_val, X_test, scaling="zscore")
     top3 = drop_collinear(select_features(X_train_p, y_train, method="kw", k=3))
-    todas = drop_collinear(select_features(X_train_p, y_train, method="kw"))
+    all_cols = drop_collinear(select_features(X_train_p, y_train, method="kw"))
 
-    print("Seed 0, validação. Top-3:", top3, f"| todas: {len(todas)} features")
-    for cols, nome_cols in [(top3, "top-3"), (todas, "todas")]:
-        for nome, make_clf in STATISTICAL_CLASSIFIERS.items():
+    print("Seed 0, validation. Top-3:", top3, f"| all: {len(all_cols)} features")
+    for cols, cols_name in [(top3, "top-3"), (all_cols, "all")]:
+        for name, make_clf in STATISTICAL_CLASSIFIERS.items():
             r = performance_vs_k(X_train_p, y_train, X_val_p, y_val, cols, make_clf, ks=[len(cols)])
-            print(f"  {nome_cols:>6} | {NOMES[nome]:<27} F1 {r['f1_macro'].iloc[0]:.3f} | AUC {r['roc_auc'].iloc[0]:.3f}")
+            print(f"  {cols_name:>6} | {NAMES[name]:<27} F1 {r['f1_macro'].iloc[0]:.3f} | AUC {r['roc_auc'].iloc[0]:.3f}")
 
-    # 2. Desempenho vs nº de features, para cada classificador (N_REPEATS partições)
-    print(f"\nA calcular o desempenho vs nº de features ({N_REPEATS} partições)...")
+    # 2. Performance vs number of features, for each classifier (N_REPEATS splits)
+    print(f"\nComputing performance vs number of features ({N_REPEATS} splits)...")
     res = statistical_vs_k(X, y)
-    res.to_csv(TABLES_DIR / "estatisticos_vs_k.csv", index=False)
+    res.to_csv(TABLES_DIR / "statistical_vs_k.csv", index=False)
 
     summary = res.groupby(["classifier", "k"])["f1_macro"].agg(["mean", "std"]).reset_index()
-    plot_statistical_vs_k(summary, FIGURES_DIR / "estatisticos_vs_k.png")
+    plot_statistical_vs_k(summary, FIGURES_DIR / "statistical_vs_k.png")
 
-    print("\nF1 macro na validação (média ± std nas seeds):")
-    for nome in STATISTICAL_CLASSIFIERS:
-        s = summary[summary["classifier"] == nome].set_index("k")
-        melhor = s["mean"].idxmax()
-        print(f"  {NOMES[nome]:<27} melhor k={melhor:>2} -> {s.loc[melhor, 'mean']:.3f} ± {s.loc[melhor, 'std']:.3f}"
-              f" | k=3: {s.loc[3, 'mean']:.3f} | todas (k={s.index.max()}): {s['mean'].iloc[-1]:.3f}")
+    print("\nValidation macro F1 (mean ± std over seeds):")
+    for name in STATISTICAL_CLASSIFIERS:
+        s = summary[summary["classifier"] == name].set_index("k")
+        best = s["mean"].idxmax()
+        print(f"  {NAMES[name]:<27} best k={best:>2} -> {s.loc[best, 'mean']:.3f} ± {s.loc[best, 'std']:.3f}"
+              f" | k=3: {s.loc[3, 'mean']:.3f} | all (k={s.index.max()}): {s['mean'].iloc[-1]:.3f}")
 
-    print("\nTabelas em results/tables/ e gráficos em results/figures/")
+    print("\nTables in results/tables/ and figures in results/figures/")

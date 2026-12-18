@@ -1,8 +1,8 @@
 """
-kNN, SVM (linear e RBF), Decision Tree, Random Forest, AdaBoost e Stacking.
+kNN, SVM (linear and RBF), Decision Tree, Random Forest, AdaBoost and Stacking.
 
-Cada modelo vem com a grelha de hiperparâmetros usada no tuning.py.
-Os SVM usam One-Against-One.
+Each model comes with the hyperparameter grid used in tuning.py.
+The SVMs use One-Against-One.
 """
 
 from sklearn.discriminant_analysis import LinearDiscriminantAnalysis
@@ -11,11 +11,11 @@ from sklearn.neighbors import KNeighborsClassifier
 from sklearn.svm import SVC
 from sklearn.tree import DecisionTreeClassifier
 
-# Esta secção de código foi desenvolvida com recurso a Inteligência Artificial.
+# This section of the code was developed with the help of Artificial Intelligence.
 
 
 def get_models(seed=0):
-    """Devolve {nome: (modelo, grelha de hiperparâmetros)}."""
+    """Returns {name: (model, hyperparameter grid)}."""
     return {
         "kNN": (
             KNeighborsClassifier(),
@@ -50,12 +50,12 @@ def get_models(seed=0):
 
 
 def make_stacking(seed=0):
-    """Stacking: kNN + SVM RBF + Random Forest, com um LDA a combinar as saídas.
+    """Stacking: kNN + SVM RBF + Random Forest, with an LDA combining their outputs.
 
-    Os modelos de base têm hiperparâmetros fixos, para não ficar demasiado lento.
-    As saídas de cada um são obtidas com validação cruzada no treino (cv=5), para o
-    classificador final não aprender com previsões feitas sobre dados que os modelos
-    de base já viram.
+    The base models have fixed hyperparameters, so that it does not get too slow.
+    Their outputs are obtained with cross-validation on the training set (cv=5), so the
+    final classifier does not learn from predictions on data the base models have
+    already seen.
     """
     base = [
         ("knn", KNeighborsClassifier(n_neighbors=31)),
